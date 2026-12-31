@@ -119,7 +119,7 @@ window.Sonido = (function () {
   function bell(big, delay) {
     if (!on()) return;
     var t = ctx.currentTime + (delay || 0) + 0.01;
-    var f0 = big ? 146.8 : 185, len = big ? 11 : 6.5, vol = big ? 0.5 : 0.34;
+    var f0 = big ? 146.8 : 185, len = big ? 17 : 10.5, vol = big ? 0.42 : 0.3;
     PARTIALS.forEach(function (p) {
       var dur = len * p[2];
       tone({ f: f0 * p[0], t: t, a: 0.005, d: dur, g: vol * p[1], rev: 0.5 });
@@ -163,7 +163,8 @@ window.Sonido = (function () {
         os.connect(b); b.connect(g); g.connect(out);
       });
       out.gain.setValueAtTime(0.0001, t0);
-      out.gain.exponentialRampToValueAtTime(0.42 * s[3], t0 + s[2] * 0.35);
+      out.gain.exponentialRampToValueAtTime(0.8 * s[3], t0 + s[2] * 0.3);
+      out.gain.linearRampToValueAtTime(0.45 * s[3], t0 + s[2] * 0.75);
       out.gain.exponentialRampToValueAtTime(0.0001, t0 + s[2] + 0.06);
       out.connect(dry);
       os.start(t0); os.stop(t0 + s[2] + 0.1);

@@ -70,7 +70,7 @@
   function clockRect(cx, cy, d) { var u = d / 200; return { x: cx - 140 * u, y: cy - 210 * u, w: 280 * u, h: 1300 * u, cx: cx, cy: cy, d: d }; }
 
   // pantallas anchas: el reloj va a la izquierda y completo por encima del barandal
-  function wideClock(cx, tableY) { var base = tableY - 100, d = Math.min(H * 0.4, W * 0.22, (base - S.t - 8) * 0.96); return clockRect(cx, base - d * 0.52, d); }
+  function wideClock(cx, tableY) { var base = tableY - 100, d = Math.min(H * 0.4, W * 0.22, (base - S.t - 8) * 0.8); return clockRect(cx, base - d * 0.74, d); }
 
   function compute(v) {
     var o = {}, top = S.t + 10, bot = H - S.b, w = wide();
