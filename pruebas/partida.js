@@ -2,8 +2,8 @@
 //   node pruebas/partida.js <url> <ancho> <alto> <arrastre|toque|teclado> [carpeta-de-capturas]
 const { chromium } = require('playwright');
 const [, , url = 'http://localhost:3000', w = '390', h = '844', modo = 'arrastre', out] = process.argv;
-const DESEOS = ['Que te rías tanto que te duela la panza.', 'Que tengas salud, tú y toda la gente que amas.', 'Que se te abran puertas que hoy ni te imaginas.', 'Que nunca dudes de lo inteligente y valiente que eres.', 'Que duermas rico y despiertes sin prisa.', 'Que conozcas ese lugar con el que siempre has soñado.', 'Que nunca te falte música para bailar.', 'Que los días difíciles sean cortos y los abrazos, largos.', 'Que comas delicioso y siempre haya postre.', 'Que te atrevas a eso que hoy te da un poquito de miedo.', 'Que sientas, todos los días, lo mucho que te quieren.', 'Y el deseo de este mapache: que haya muchas más aventuras contigo.'];
-const CARTA = ['Jazz:', 'Mapache Mapachoso ya se comió sus doce uvas, así que ahora me toca a mí.', 'Primero, lo de Navidad. Decir «Feliz Navidad» nunca ha sido mi costumbre, y por eso no me salió. Pero para ti era importante, y con eso debió bastarme. Perdóname.', 'Este año volvimos a hablar, y es de lo más bonito que me dejó. Te graduaste y me sentí orgullosísimo de ti. Gracias por tu risa, por tu paciencia y por seguirle el juego a un mapache.', 'No sé qué traiga el 2027. Sí sé que quiero que te encuentre feliz, tranquila y haciendo lo que te gusta. Y si me dejas estar cerca para verlo, yo también voy a ser muy feliz.', 'Te amo mucho, Jazmín.', 'Feliz Año Nuevo, mi Rapi Jazz.', '— Marcus(y Mapache Mapachoso, que ya no puede con tantas uvas)'];
+const DESEOS = ['Que te rías tanto que te duela la panza.', 'Que tengas salud, tú y toda la gente que amas.', 'Que se te abran puertas que hoy ni te imaginas.', 'Que nunca dudes de lo inteligente y valiente que eres.', '¡Era porque dejes de estar tan apestosa!', 'Que conozcas ese lugar con el que siempre has soñado.', 'Que tengas la mejor y la más mapachosa salud que pueda haber, pues eres muy fuerte y te la mereces.', 'Que los días difíciles sean cortos y los abrazos, largos.', 'Que comas delicioso y siempre haya mucho postre… para que nos invites a mí, Mapache, y a Marcus.', 'Que te atrevas a eso que hoy te da un poquito de miedo.', 'Que sientas, todos los días, lo mucho que te quieren.', 'Y el deseo de este mapache: que haya muchas más aventuras contigo.'];
+const CARTA = ['Jazz:', 'Mapache Mapachoso ya se comió sus doce uvas, así que ahora me toca a mí.', 'Primero, lo de Navidad. Decir «Feliz Navidad» nunca ha sido mi costumbre, y por eso no me salió. Pero para ti era importante, y con eso debió bastarme. Perdóname.', 'Este año volvimos a hablar, después de dos… extremadamente largos años… y es lo más bonito que me dejó este año y, francamente, lo más bonito que me ha pasado en la vida.', 'Sin exagerar, no encuentro algo más bonito que despertarme con mi astronauta, o ver tus caras por videollamada cuando te molesto, escuchar tu voz con tus conciertos, jajaja, o que hagamos preguntas por una hora y que ambos nos conozcamos mejor… No sé, Jazmín… no hay nada mejor en mi vida que tú…', 'Te graduaste y me sentí orgullosísimo de ti, ¡no sabes cuánto! Después de ver todo lo que luchas a diario y que logres tus objetivos, me inspira muchísimo a seguir adelante y me emociona muchísimo ver todo lo que te depara.', '¡Eres la mujer más hermosa, inteligente, fuerte, resiliente, lista, astuta y apestosa que existe en todo el mundo! Y eres el amor de mi vida, y absolutamente nadie podrá tener ese lugar en mi corazón. No podría amar a nadie como te amo a ti desde hace 4 años, ¡pues no existe nada mejor en este mundo que tú!', '¡Además tienes una cabezototota! ¡Alguien tiene que cuidar esa cabezota, jaja!', 'Gracias por tu risa, por tu paciencia y por seguirle el juego a un mapache siempre.', 'No sé qué traiga el 2027… En verdad no tengo la menor idea, pero SÍ sé que quiero que te encuentre feliz, tranquila y haciendo lo que te gusta, lo que te apasiona, cumpliendo tus sueños, tus metas.', 'Y si me dejas estar cerca para verlo, yo también voy a ser feliz, el hombre más feliz de todo el mundo, mi ojotes hermosa.', 'Te amo mucho, Jazmín.', 'Feliz Año Nuevo, mi Rapi Jazz.', '— Marcus(y Mapache Mapachoso, que ya no puede con tantas uvas)'];
 const W = +w, H = +h, movil = W < 700, errores = [], fallos = [];
 const ok = (c, m) => { if (!c) { fallos.push(m); console.log('  ✗ ' + m); } };
 
@@ -85,6 +85,12 @@ const ok = (c, m) => { if (!c) { fallos.push(m); console.log('  ✗ ' + m); } };
     await turno(i, { ...await boca(), n: '3b' });
     if ([1, 6].includes(i)) { await p.waitForSelector('.is-chewing', { timeout: 4000 }); await p.waitForTimeout(200); await foto('3b-mastica' + i); }
     await p.waitForFunction(n => document.querySelector('#wish').classList.contains('is-shown') && document.querySelector('#wish-num').textContent === String(n), i, { timeout: 6000 }).catch(() => ok(0, 'deseo ' + i));
+    if (i === 5) { // la broma: boda → «perdón» → el deseo de verdad y la risa
+      ok(/se casen este 2027/.test(await p.textContent('#wish-text')), 'broma del deseo 5'); await foto('3-broma-1');
+      await p.waitForFunction(() => document.querySelector('#bubble').classList.contains('is-shown'), null, { timeout: 6000 }); await p.waitForTimeout(500); await foto('3-broma-2');
+      await p.waitForFunction(t => document.querySelector('#wish-text').textContent === t, DESEOS[4], { timeout: 9000 });
+      await p.waitForFunction(() => document.querySelector('#mapache').classList.contains('is-laughing'), null, { timeout: 5000 }); await p.waitForTimeout(500); await foto('3-broma-3');
+    }
     vistos.push(await p.textContent('#wish-text'));
     ok(await p.$$eval('.cn.is-lit', e => e.length) === i, 'números encendidos en ' + i);
     ok((await p.evaluate(() => window.__s.bell.length)) === i, 'una sola campanada en ' + i);
@@ -105,7 +111,7 @@ const ok = (c, m) => { if (!c) { fallos.push(m); console.log('  ✗ ' + m); } };
   // --- carta ---
   await p.waitForTimeout(3000); await foto('5a-abre');
   await listo('.letter.is-in'); await p.waitForTimeout(4500); await foto('5b-carta');
-  const fin = Date.now() + 70000;
+  const fin = Date.now() + 150000;
   while (Date.now() < fin && !await p.$('#letter-actions.is-shown')) { await p.evaluate(() => { const s = document.querySelector('#scene-5'); s.scrollTop = s.scrollHeight; }); await p.waitForTimeout(250); }
   const c = await p.$$eval('.lp', e => e.map(x => x.textContent.trim()));
   ok(JSON.stringify(c) === JSON.stringify(CARTA), 'carta con texto exacto');
@@ -118,7 +124,7 @@ const ok = (c, m) => { if (!c) { fallos.push(m); console.log('  ✗ ' + m); } };
   console.log('  mordida→campanada→deseo (ms): ' + tiempos.map(t => t.join('/')).join('  '));
   if (!process.env.REDUCIDO) ok(tiempos.every(t => t[0] >= 0 && t[0] < 180 && t[1] > 1200), 'ritmo');
   await click('#btn-wishes'); await p.waitForTimeout(600); await foto('5d-deseos');
-  ok(JSON.stringify(await p.$$eval('#all-list .wish-text', e => e.map(x => x.textContent))) === JSON.stringify(DESEOS), 'lista de 12 deseos');
+  ok(JSON.stringify(await p.$$eval('#all-list .wish-text', e => e.map(x => x.textContent.replace(/^Porque Marcus.*2027… /, '')))) === JSON.stringify(DESEOS), 'lista de 12 deseos');
   await p.evaluate(() => document.querySelector('#btn-close').scrollIntoView()); await click('#btn-close');
   ok(await p.evaluate(() => window.__s.clink.length === 12 && window.__s.nam.length === 12 && window.__s.bell[11] === true && !window.__s.bell.slice(0, 11).some(Boolean) && window.__s.boom.length > 3), 'sonidos: 12 tin, 12 ñam, campanada 12 grande y fuegos');
 

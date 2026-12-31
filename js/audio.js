@@ -170,6 +170,24 @@ window.Sonido = (function () {
     });
   }
 
+  // risa: «ja ja ja ja», cada sílaba con su soplo de aire
+  function laugh() {
+    if (!on()) return;
+    var t = ctx.currentTime + 0.04;
+    [250, 285, 270, 255, 240, 222, 205].forEach(function (hz, i) {
+      var t0 = t + i * 0.2 + (i > 3 ? 0.14 : 0), v = 0.62 - i * 0.05, os = ctx.createOscillator(), out = ctx.createGain();
+      puff({ f: 1500, to: 1100, t: t0 - 0.03, a: 0.01, d: 0.06, g: 0.09, q: 0.8 });
+      os.type = 'sawtooth'; os.frequency.setValueAtTime(hz * 1.12, t0); os.frequency.linearRampToValueAtTime(hz * 0.86, t0 + 0.13);
+      [[820, 5, 1], [1300, 7, 0.55]].forEach(function (f) {
+        var b = ctx.createBiquadFilter(), g = ctx.createGain();
+        b.type = 'bandpass'; b.frequency.value = f[0]; b.Q.value = f[1]; g.gain.value = f[2];
+        os.connect(b); b.connect(g); g.connect(out);
+      });
+      out.gain.setValueAtTime(0.0001, t0); out.gain.exponentialRampToValueAtTime(v, t0 + 0.025); out.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.15);
+      out.connect(dry); os.start(t0); os.stop(t0 + 0.17);
+    });
+  }
+
   // mordisco: dos crujidos cortos y jugosos
   function crunch() {
     if (!on()) return;
@@ -299,7 +317,7 @@ window.Sonido = (function () {
   function setMuted(m) { muted = m; if (ctx && started) ramp(master.gain, m ? 0 : 1, m ? 0.2 : 0.5); }
 
   return {
-    start: start, setMuted: setMuted, bell: bell, clink: clink, pluck: pluck, back: back, nam: nam, crunch: crunch, cheer: cheer, hushParty: hushParty, shine: shine, star: star,
+    start: start, setMuted: setMuted, bell: bell, clink: clink, pluck: pluck, back: back, nam: nam, laugh: laugh, crunch: crunch, cheer: cheer, hushParty: hushParty, shine: shine, star: star,
     paper: paper, whoosh: whoosh, rocket: rocket, boom: boom,
     startParty: startParty, stopParty: stopParty, startLetter: startLetter, stopLetter: stopLetter,
     context: function () { return ctx; }

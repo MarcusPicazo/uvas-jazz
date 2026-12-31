@@ -179,6 +179,13 @@ body.mapache-on .mapache { opacity: 1; }
 @keyframes chompMouth { 0% { opacity: 1; transform: scale(1.12); } 55% { opacity: 1; transform: scale(1.1,.4); } 56%, 100% { opacity: 0; transform: scale(1.1,.4); } }
 @keyframes chompSmile { 0%, 55% { opacity: 0; transform: scale(1.4,.5); } 56% { opacity: 1; transform: scale(1.4,.5); } 100% { opacity: 1; transform: scale(1); } }
 @keyframes chompBounce { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.02,.95); } }
+/* carcajada (lógica .laughing de mapachemapachoso) */
+.is-laughing #eyes-group { animation: none; transform: scaleY(.12); }
+.is-laughing #mouth-smile { animation: none; opacity: 0; }
+.is-laughing #mouth-open { animation: laughMouth .4s ease-in-out infinite; }
+.is-laughing #body-group { animation: laughBody .4s ease-in-out infinite; }
+@keyframes laughMouth { 0%, 100% { opacity: 1; transform: scale(1.12); } 50% { opacity: 1; transform: scale(1.02,.78); } }
+@keyframes laughBody { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015,.965); } }
 @keyframes bite { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.45,.6) translateY(3px); } }
 @keyframes chewBody { from { transform: scale(1); } to { transform: scale(1.008,.985); } }
 
@@ -377,6 +384,8 @@ body.mapache-on .mapache { opacity: 1; }
 .wish-num { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #2a3566, #0c1230 75%); box-shadow: 0 0 0 1.5px #7b5c27, 0 0 0 3.5px #f3dfae, 0 0 0 4.5px #7b5c27; }
 .wish-num b { font-family: var(--font-serif); font-weight: 700; font-size: 1.6rem; line-height: 1; color: #f6dfa6; font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
 .wish-text { flex: 1; margin: 0; font-family: var(--font-serif); font-weight: 700; font-size: clamp(1.28rem, 5.5vw, 1.6rem); line-height: 1.16; text-wrap: balance; }
+.wish-text.is-long { font-size: clamp(1.1rem, 4.7vw, 1.36rem); line-height: 1.14; }
+.wish-text s { opacity: .6; text-decoration-thickness: 1.5px; }
 .fly-star { position: fixed; left: 0; top: 0; z-index: 7; width: 26px; height: 26px; margin: -13px 0 0 -13px; pointer-events: none; }
 
 /* =========================================================
@@ -431,7 +440,7 @@ body.mapache-on .mapache { opacity: 1; }
 .all-title { position: absolute; left: 0; right: 0; top: calc(11px + var(--safe-top)); margin: 0; text-align: center; line-height: 1.2; font-family: var(--font-hand); font-weight: 700; font-size: 2.3rem; color: var(--gold-light); }
 .all-list { list-style: none; max-width: 900px; margin: 0 auto 1.6rem; padding: 0; display: grid; gap: .7rem; text-align: left; }
 .all-list .wish { opacity: 1; visibility: visible; min-height: 74px; box-shadow: 0 0 0 1px #7b5c27, 0 6px 16px rgba(0,0,0,.35); }
-.all-list .wish-text { font-size: 1.28rem; }
+.all-list .wish-text, .all-list .wish-text.is-long { font-size: 1.2rem; }
 @media (min-width: 760px) { .all-list { grid-template-columns: 1fr 1fr; gap: .9rem 1.1rem; } }
 
 /* escritorio y pantallas anchas */

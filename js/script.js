@@ -8,11 +8,11 @@
     'Que tengas salud, tú y toda la gente que amas.',
     'Que se te abran puertas que hoy ni te imaginas.',
     'Que nunca dudes de lo inteligente y valiente que eres.',
-    'Que duermas rico y despiertes sin prisa.',
+    '¡Era porque dejes de estar tan apestosa!',
     'Que conozcas ese lugar con el que siempre has soñado.',
-    'Que nunca te falte música para bailar.',
+    'Que tengas la mejor y la más mapachosa salud que pueda haber, pues eres muy fuerte y te la mereces.',
     'Que los días difíciles sean cortos y los abrazos, largos.',
-    'Que comas delicioso y siempre haya postre.',
+    'Que comas delicioso y siempre haya mucho postre… para que nos invites a mí, Mapache, y a Marcus.',
     'Que te atrevas a eso que hoy te da un poquito de miedo.',
     'Que sientas, todos los días, lo mucho que te quieren.',
     'Y el deseo de este mapache: que haya muchas más aventuras contigo.'
@@ -23,6 +23,8 @@
     9: 'Creo que ya me aprieta el moño…',
     11: '¡La última, señorita Jazz!'
   };
+  // Broma del deseo 5: primero sale esto, el mapache se corrige y luego aparece DESEOS[4]
+  var BROMA = { n: 5, texto: 'Porque Marcus y tú se casen este 2027…', perdon: '¡Ay, ay, no! Perdón… ¡ese no era!', risa: '¡Jajajaja!' };
   var IMAN = 90;          // px: a esta distancia o menos, la uva cuenta
   var MIN_TACTIL = 48;    // px: área táctil mínima de cada uva
 
@@ -300,7 +302,7 @@
   /* =========================================================
      4. PERSONAJE Y GLOBO
      ========================================================= */
-  var POSES = ['is-walking', 'is-bowing', 'is-talking', 'is-offering', 'is-happy', 'is-throwing', 'arms-up', 'is-celebrating', 'is-open-mouth', 'is-chomp', 'is-chewing'];
+  var POSES = ['is-laughing', 'is-walking', 'is-bowing', 'is-talking', 'is-offering', 'is-happy', 'is-throwing', 'arms-up', 'is-celebrating', 'is-open-mouth', 'is-chomp', 'is-chewing'];
   function pose(c, on) { mapache.classList.toggle(c, on !== false); }
   function resetPose() { POSES.forEach(function (c) { mapache.classList.remove(c); }); look(null); }
   function talk(ms) { pose('is-talking'); later(function () { pose('is-talking', false); }, ms); }
@@ -579,22 +581,30 @@
     later(function () { pose('is-chomp', false); pose('is-chewing'); }, 170);
     later(function () { Sonido.nam(); }, 340);
     later(function () { pose('is-chewing', false); }, 1250);
-    var wishAt = last ? 2300 : 1500;
-    later(function () { showWish(n); }, wishAt);
+    var wishAt = last ? 2300 : 1500, joke = n === BROMA.n ? 7600 : 0;
+    if (joke) {
+      later(function () { showWish(n, false, BROMA.texto); }, wishAt);
+      later(function () { say(BROMA.perdon, 1500); }, wishAt + 2600);
+      later(function () { hush(); }, wishAt + 5000);
+      later(function () { showWish(n); }, wishAt + 5300);
+      later(function () { say(BROMA.risa, 1); pose('is-laughing'); Sonido.laugh(); }, wishAt + 6100);
+      later(function () { pose('is-laughing', false); }, wishAt + 8300);
+    } else later(function () { showWish(n); }, wishAt);
     later(function () { // ya puede tomar la siguiente
       locked = false; refresh();
       if (focusGrape) { focusGrape.key = true; keepFocus(focusGrape); focusGrape = null; }
       if (last) allEaten();
-    }, wishAt + (last ? 2600 : 350));
+    }, wishAt + joke + (last ? 2600 : 350));
     if (COMENTARIOS[n]) later(function () { if (eaten === n && wishShown === n) say(COMENTARIOS[n], 1300); }, wishAt + 900);
   }
 
   /* =========================================================
      6. DESEOS
      ========================================================= */
-  function showWish(n, quiet) {
+  function fillWish(el, text) { el.textContent = text; el.classList.toggle('is-long', text.length > 70); }
+  function showWish(n, quiet, text) {
     wishShown = n;
-    $('#wish-num').textContent = n; $('#wish-text').textContent = DESEOS[n - 1];
+    $('#wish-num').textContent = n; fillWish($('#wish-text'), text || DESEOS[n - 1]);
     wish.classList.remove('is-leaving', 'is-shown'); void wish.offsetWidth; wish.classList.add('is-shown');
     if (!quiet) Sonido.shine();
   }
@@ -781,7 +791,7 @@
   press('#btn-replay', function () { go(0); });
 
   var all = $('#all-wishes');
-  $('#all-list').innerHTML = DESEOS.map(function (d, i) { return '<li class="wish"><span class="wish-num"><b>' + (i + 1) + '</b></span><p class="wish-text">' + d + '</p></li>'; }).join('');
+  $('#all-list').innerHTML = DESEOS.map(function (d, i) { return '<li class="wish"><span class="wish-num"><b>' + (i + 1) + '</b></span><p class="wish-text' + (d.length > 70 ? ' is-long' : '') + '">' + (i + 1 === BROMA.n ? '<s>' + BROMA.texto + '</s> ' : '') + d + '</p></li>'; }).join('');
   function closeAll() { all.hidden = true; $('#btn-wishes').focus({ preventScroll: true }); }
   press('#btn-wishes', function () { all.hidden = false; $('.all-inner').scrollTop = 0; Sonido.shine(); $('#btn-close').focus({ preventScroll: true }); });
   press('#btn-close', closeAll);
