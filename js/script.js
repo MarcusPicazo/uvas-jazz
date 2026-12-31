@@ -826,7 +826,7 @@
     var s = faltan(), el = $('#countdown'), btn = $('#btn-open'), no = cerrado(), t, b;
     if (s <= 0) t = '¡Ya es 2027!';
     else if (s <= VER_CONTADOR) t = 'Faltan ' + pad(Math.floor(s / 60)) + ':' + pad(s % 60) + ' para el 2027';
-    else t = no ? 'Mapache Mapachoso está lavando sus uvas. Vuelve a las 11:10 de la noche.' : 'Modo de prueba: sin candado';
+    else t = no ? 'Mapache Mapachoso está lavando sus uvas. Vuelve a las 11:55 de la noche.' : 'Modo de prueba: sin candado';
     b = no ? (s <= VER_CONTADOR ? 'Se abre a las 11:55' : 'Todavía no…') : 'Abrir';
     if (el.textContent !== t) el.textContent = t;
     if (btn.textContent !== b) btn.textContent = b;
