@@ -106,7 +106,9 @@
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     function launch(x, y) {
-      var tx = x === undefined ? rand(W * 0.08, W * 0.92) : x, ty = y === undefined ? rand(H * 0.07, H * 0.42) : y;
+      // en el teléfono la torre queda al centro: los fuegos se abren a los lados, donde sí se ven
+      var side = W < H ? (Math.random() < 0.5 ? rand(0.06, 0.24) : rand(0.76, 0.94)) : rand(0.08, 0.92);
+      var tx = x === undefined ? W * side : x, ty = y === undefined ? rand(H * 0.06, H * (W < H ? 0.27 : 0.42)) : y;
       rockets.push({ x: tx + rand(-40, 40), y: H * 0.8, sx: 0, tx: tx, ty: ty, sy: H * 0.8, t: 0, d: rand(0.6, 0.85) });
       rockets[rockets.length - 1].sx = rockets[rockets.length - 1].x;
       if (!soft) window.Sonido.rocket();

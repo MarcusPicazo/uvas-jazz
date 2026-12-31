@@ -15,7 +15,10 @@ const ok = (c, m) => { if (!c) { fallos.push(m); console.log('  ✗ ' + m); } };
   p.on('pageerror', e => errores.push(e.message));
   p.on('requestfailed', r => errores.push('falló ' + r.url()));
   // cuenta los sonidos que dispara la página
-  await p.addInitScript(() => { window.__s = {}; document.addEventListener('DOMContentLoaded', () => { const S = window.Sonido; ['bell', 'clink', 'nam', 'shine', 'boom'].forEach(k => { const f = S[k]; S[k] = function (a) { (window.__s[k] = window.__s[k] || []).push(a); return f.apply(S, arguments); }; }); }, { capture: true, once: true }); });
+  await p.addInitScript(() => { window.__s = {}; document.addEventListener('DOMContentLoaded', () => { const S = window.Sonido; ['bell', 'clink', 'nam', 'shine', 'boom', 'crunch'].forEach(k => { const f = S[k]; S[k] = function (a) { (window.__s[k] = window.__s[k] || []).push(a); (window.__t = window.__t || []).push([k, performance.now()]); if (k === 'crunch') mordida(); return f.apply(S, arguments); }; });
+    // ¿dónde estaba la uva al morder? (respecto a la abertura de la boca)
+    let ya = new Set(); window.__m = [];
+    function mordida() { const u = [...document.querySelectorAll('.grape')].find(e => e.style.opacity === '0' && !ya.has(e)); ya.add(u); const r = u.getBoundingClientRect(), b = document.querySelector('#mouth-open').getBoundingClientRect(); window.__m.push([(r.left + r.width / 2 - b.left - b.width / 2) / b.width, (r.top + r.height / 2 - b.top - b.height / 2) / b.height]); } }, { capture: true, once: true }); });
   const foto = n => out ? p.screenshot({ path: `${out}/${W}x${H}-${n}.png` }) : null;
   const click = s => movil ? p.tap(s) : p.click(s);
   const listo = s => p.waitForSelector(s, { timeout: 12000 });
@@ -66,10 +69,12 @@ const ok = (c, m) => { if (!c) { fallos.push(m); console.log('  ✗ ' + m); } };
     await turno(i, { ...await vaso(), n: '2b' });
     await p.waitForFunction(n => document.querySelector('#count').textContent === String(n), i, { timeout: 5000 }).catch(() => ok(0, 'contador en ' + i));
     if (modo === 'toque') await p.waitForTimeout(60);
-    if (i === 7) await foto('2c-siete');
+    if ([1, 6, 12].includes(i)) { await p.waitForTimeout(120); await foto('2c-vaso' + String(i).padStart(2, '0')); }
   }
   const dentro = await p.evaluate(() => { const v = document.querySelector('#glass-front').getBoundingClientRect(), g = v.width / 4.8; return [...document.querySelectorAll('.grape')].every(e => { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return x - g / 2 >= v.left + g * 0.1 && x + g / 2 <= v.right - g * 0.1 && y + g / 2 <= v.bottom && y - g / 2 >= v.top + g * 0.3; }); });
   ok(dentro, 'todas las uvas dentro del vaso');
+  const juntas = await p.evaluate(() => new Promise(fin => { let peor = 0; const v = document.querySelector('#glass-front'), g = [...document.querySelectorAll('.grape')], t0 = performance.now(); const rel = () => { const l = v.getBoundingClientRect(); return g.map(e => e.getBoundingClientRect().left - l.left); }, r0 = rel(); (function f() { rel().forEach((x, i) => { peor = Math.max(peor, Math.abs(x - r0[i])); }); performance.now() - t0 < 1300 ? requestAnimationFrame(f) : fin(peor); })(); }));
+  ok(juntas < 6, 'las uvas se separan del vaso al moverse: ' + juntas.toFixed(1) + ' px');
   await listo('#btn-bells.is-shown'); await p.waitForTimeout(700); await foto('2d-listo'); await click('#btn-bells');
 
   // --- campanadas ---
@@ -78,6 +83,7 @@ const ok = (c, m) => { if (!c) { fallos.push(m); console.log('  ✗ ' + m); } };
   const vistos = [];
   for (let i = 1; i <= 12; i++) {
     await turno(i, { ...await boca(), n: '3b' });
+    if ([1, 6].includes(i)) { await p.waitForSelector('.is-chewing', { timeout: 4000 }); await p.waitForTimeout(200); await foto('3b-mastica' + i); }
     await p.waitForFunction(n => document.querySelector('#wish').classList.contains('is-shown') && document.querySelector('#wish-num').textContent === String(n), i, { timeout: 6000 }).catch(() => ok(0, 'deseo ' + i));
     vistos.push(await p.textContent('#wish-text'));
     ok(await p.$$eval('.cn.is-lit', e => e.length) === i, 'números encendidos en ' + i);
@@ -92,19 +98,25 @@ const ok = (c, m) => { if (!c) { fallos.push(m); console.log('  ✗ ' + m); } };
   await listo('#btn-midnight.is-shown'); await p.waitForTimeout(700); await foto('3d-feliz'); await click('#btn-midnight');
 
   // --- medianoche ---
-  await p.waitForTimeout(2300); await foto('4a-sombrero'); await p.waitForTimeout(3300); await foto('4b-feliz2027');
+  await p.waitForTimeout(1150); await foto('4a-lasdoce'); await p.waitForTimeout(1300); await foto('4a-sombrero'); await p.waitForTimeout(3300); await foto('4b-feliz2027');
   ok(await p.$$eval('#wish-stars .is-lit', e => e.length) === 12, '12 estrellas en el cielo');
   await listo('.envelope.is-ready'); await p.waitForTimeout(700); await foto('4c-sobre'); await click('#envelope');
 
   // --- carta ---
-  await p.waitForTimeout(2900); await foto('5a-abre');
+  await p.waitForTimeout(3000); await foto('5a-abre');
   await listo('.letter.is-in'); await p.waitForTimeout(4500); await foto('5b-carta');
-  const fin = Date.now() + 45000;
+  const fin = Date.now() + 70000;
   while (Date.now() < fin && !await p.$('#letter-actions.is-shown')) { await p.evaluate(() => { const s = document.querySelector('#scene-5'); s.scrollTop = s.scrollHeight; }); await p.waitForTimeout(250); }
   const c = await p.$$eval('.lp', e => e.map(x => x.textContent.trim()));
   ok(JSON.stringify(c) === JSON.stringify(CARTA), 'carta con texto exacto');
   ok(await p.$$eval('.lp, .sign-2', e => Math.min(...e.map(x => parseFloat(getComputedStyle(x).fontSize)))) >= 18, 'letra de la carta ≥ 18 px');
   await p.waitForTimeout(1100); await foto('5c-final');
+  if (out) { const alto = await p.evaluate(() => document.querySelector('#scene-5').scrollHeight); await p.setViewportSize({ width: W, height: Math.max(H, alto) }); await p.waitForTimeout(500); await foto('5e-carta-completa'); await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(400); }
+  // la uva entra en la boca (no en la nariz ni en la barbilla) y el ritmo es mordida+campanada → respiro → deseo
+  const mord = await p.evaluate(() => window.__m); ok(mord.length === 12 && mord.every(m => Math.abs(m[0]) < 0.25 && Math.abs(m[1]) < 0.25), 'uvas fuera de la boca: ' + JSON.stringify(mord));
+  const tiempos = await p.evaluate(() => { const t = window.__t, at = k => t.filter(x => x[0] === k).map(x => x[1]), c = at('crunch'), b = at('bell'), s = at('shine'); return c.map((x, i) => [Math.round(b[i] - x), Math.round(s.find(y => y > b[i]) - b[i])]); });
+  console.log('  mordida→campanada→deseo (ms): ' + tiempos.map(t => t.join('/')).join('  '));
+  if (!process.env.REDUCIDO) ok(tiempos.every(t => t[0] >= 0 && t[0] < 180 && t[1] > 1200), 'ritmo');
   await click('#btn-wishes'); await p.waitForTimeout(600); await foto('5d-deseos');
   ok(JSON.stringify(await p.$$eval('#all-list .wish-text', e => e.map(x => x.textContent))) === JSON.stringify(DESEOS), 'lista de 12 deseos');
   await p.evaluate(() => document.querySelector('#btn-close').scrollIntoView()); await click('#btn-close');

@@ -12,10 +12,10 @@ escritorio.
 | # | Escena | Qué pasa |
 |---|--------|----------|
 | 0 | **Portada** | «Para Jazz 🍇», el botón **Abrir** (activa el sonido en iOS) y una cuenta regresiva hasta el 1 de enero de 2027 a las 00:00, hora del teléfono. Es decorativa: se puede entrar cuando sea. |
-| 1 | **Bienvenida** | El mapache entra caminando, hace una reverencia tocándose el sombrero y pide ayuda con sus uvas. |
+| 1 | **Bienvenida** | El mapache entra caminando, hace una reverencia con la patita en el pecho y pide ayuda con sus uvas. |
 | 2 | **Servir las uvas** | Un racimo de 12 uvas. Cada una cae al vasito con un «tin» y se queda ahí. Contador «3 / 12». |
-| 3 | **Las 12 campanadas** | Cada uva va a la boca del mapache: «ñam», una campanada, un número encendido en el reloj y un deseo. Al tomar la siguiente uva, el deseo anterior se vuelve una estrellita. |
-| 4 | **Medianoche** | El reloj da las doce: fuegos artificiales, confeti, sombrero al aire y «¡Feliz 2027, Jazz!». El mapache entrega un sobre. |
+| 3 | **Las 12 campanadas** | Cada uva va a la boca del mapache: la campanada suena justo con la mordida, se enciende un número del reloj y, tras un respiro, sale un deseo. Al tomar la siguiente uva, el deseo anterior se vuelve una estrellita. |
+| 4 | **Medianoche** | Un segundo de silencio y el reloj da las doce: un destello, fuegos artificiales, confeti, sombrero al aire y «¡Feliz 2027, Jazz!». El mapache entrega un sobre. |
 | 5 | **La carta** | El sobre se abre y la carta aparece párrafo por párrafo. Al final: **Ver mis 12 deseos** y **Volver a empezar**. |
 
 Las uvas se pueden **arrastrar**, **tocar** (viajan solas) o mover con el **teclado** (Tab y Enter).
@@ -61,18 +61,25 @@ node pruebas/partida.js http://localhost:3000 390 844 arrastre
 ```
 
 ```bash
+node pruebas/gestos.js http://localhost:3000
+```
+
+```bash
 node pruebas/mapache-identico.js http://localhost:3000 /ruta/a/graduacion-jazz/index.html
 ```
 
 La primera juega la experiencia completa (`arrastre`, `toque` o `teclado`; con `REDUCIDO=1` usa
-movimiento reducido). La segunda compara al mapache sin ropa con el original.
+movimiento reducido) y comprueba que cada uva entre en la boca y que cada campanada coincida con la
+mordida. La segunda prueba los gestos difíciles: soltar fuera, toques muy rápidos, dos dedos y girar
+el teléfono a media partida. La tercera compara al mapache sin ropa con el original.
 
 ## Notas para Marcus
 
 ### Qué revisar antes de mandársela
 
-1. **Ábrela en un iPhone de verdad, con volumen.** Las pruebas se hicieron con Chromium simulando
-   iPhone, no con Safari ni con un teléfono real. Revisa el arrastre, el sonido y la fluidez.
+1. **Ábrela en un iPhone de verdad, con volumen.** Las pruebas se hicieron con Chromium
+   simulando iPhone y con WebKitGTK (el motor de Safari, pero en Linux y con ratón), no con un
+   teléfono real. Revisa el arrastre, el sonido, la fluidez y que al girarlo todo se acomode.
 2. **Pídele que la abra en Safari.** Los navegadores internos de WhatsApp o Instagram a veces
    bloquean el sonido.
 3. **Lee la carta y los deseos una última vez.** La carta está en `index.html` (busca `class="lp"`)
@@ -87,6 +94,12 @@ movimiento reducido). La segunda compara al mapache sin ropa con el original.
 - **El moño y el sombrero son los de `orquesta-mapache`, con su misma forma.** Allá el moño queda
   escondido detrás de la cabeza, así que aquí lo bajé para que se vea. El sombrero está al 70 % para
   caber entre las orejas sin taparlas.
+- **La reverencia es con la patita en el pecho.** El brazo original es corto: para llegar al sombrero
+  había que despegarlo del hombro y tapaba la cara. Ahora los brazos solo giran desde el hombro.
+- **El imán posa la uva en la boca** al acercarla, y basta soltarla a unos 90 px. Si entra una llamada
+  o se gira el teléfono a medio arrastre, la uva regresa a su lugar sin contar.
+- **En el teléfono, los fuegos salen a los lados de la torre,** donde sí se ven, y detrás de
+  «¡Feliz 2027, Jazz!» hay una sombra suave para que se lea bien.
 - **El sobre dice «Para Jazmín»** y el sello lleva una «M». Eso no estaba en tu texto.
 - **La instrucción de las campanadas es mía:** «Lleva una uva a mi boquita: una por cada campanada».
 - **Los números del reloj son arábigos** para que se lean bien en el teléfono. Las manecillas avanzan

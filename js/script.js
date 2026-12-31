@@ -63,7 +63,7 @@
     G = Math.round(clamp(Math.min(W * 0.1, H * 0.06), 24, 52));
     HIT = Math.max(MIN_TACTIL, G);
   }
-  function wide() { return W > H * 1.05 && W >= 700; }
+  function wide() { return W > H * 1.05 && W >= 540; }
 
   // rectángulo del mapache: cx = centro de la cabeza (x=100), y = pantalla en la unidad u
   function mapRect(cx, y, u, s) { return { x: cx - (100 - VB.x) * s, y: y - (u - VB.y) * s, w: VB.w * s, h: VB.h * s, s: s }; }
@@ -78,7 +78,7 @@
     var s, hat, floor, cardB;
     if (v === '0') {
       var r = $('#cover-clock').getBoundingClientRect(), d0 = r.height / 1.8;
-      o.clock = clockRect(W / 2, r.top + d0 * 1.05, d0);
+      o.clock = clockRect(r.left + r.width / 2, r.top + d0 * 1.05, d0);
       floor = bot - 60;
       s = 1; o.map = mapRect(-400, floor, 186, s);
     } else if (v === '1') {
@@ -111,7 +111,7 @@
       hat += spare * 0.3; if (!w) { o.head += spare * 0.18; o.clock = clockRect(W / 2, top + d2 / 2 + spare * 0.07, d2); }
       o.map = mapRect(W / 2 - (w ? 0 : 29 * s), hat + 180 * s, MESA_U, s);
       o.tableY = hat + 180 * s;
-      var base = o.tableY + 14 + bunch, gap = Math.min(W * 0.245, 150);
+      var base = o.tableY + 14 + bunch, gap = Math.min(W * 0.245, 150, 3.6 * G);
       o.vine = { cx: W / 2 - gap - G * 0.1, cy: base - 2 * G };
       o.glass = { cx: W / 2 + gap, y: base - 0.1 * G };
       if (v === '2b') o.glass = { cx: W / 2, y: Math.min(base, btnTop - 12) };
@@ -143,17 +143,17 @@
         var cx = Math.max(10 + 86 * s, W / 2 - 62 * s);
         o.map = mapRect(cx, hat + 180 * s, MESA_U, s);
         o.glass = { cx: Math.min(W - 8 - 2.4 * G, cx + 84 * s + 2.4 * G), y: Math.min(hat + 180 * s + 2.1 * G, btnTop - 8) };
-        var bx = cx + 54 * s;
-        o.bubble = { x0: bx, y1: hat + 74 * s - 6, max: Math.min(W - 8 - bx, 200), tail: 'left' };
+        var bx = cx + 44 * s;
+        o.bubble = { x0: bx, y1: hat + 11 * s - 8, y0: cardB + 5, max: Math.min(W - 8 - bx, 200), tail: 'left' };
       }
       o.tableY = hat + 180 * s;
     } else { // 4, 4b, 5
       floor = bot - 74;
-      var th = clamp(W * 0.16, 56, 120);
+      var th = clamp(W * 0.16, 56, 120), low = w && H < 480;   // teléfono acostado: el globo va a un lado
       if (w) {
         o.title = top + Math.min(46, H * 0.05);
         o.clock = clockRect(W * 0.17, H * 0.42, Math.min(H * 0.42, W * 0.24));
-        s = Math.min(2.5, (floor - (o.title + th + 74)) / 200);
+        s = Math.min(2.5, (floor - (o.title + (low ? 58 : th + 74))) / 200);
       } else {
         var d4 = clamp(H * 0.19, 90, W * 0.5);
         s = Math.min(W / 294, (floor - (top + d4 * 1.22 + th + 74)) / 200);
@@ -164,8 +164,9 @@
       }
       o.map = mapRect(W / 2 - 31 * s, floor, 186, s);
       o.bubble = { x: W / 2, bottom: floor - 200 * s - 4, max: Math.min(W - 36, 420), tail: 'down', tx: W / 2 - 31 * s };
-      var ew = v === '5' ? Math.min(W * 0.76, 400) : 120 * s, eh = ew * 124 / 180;
-      o.env = v === '5' ? { x: (W - ew) / 2, y: H * 0.54 - eh / 2, w: ew, h: eh } : { x: W / 2 - 31 * s - ew / 2, y: floor + 12 - eh, w: ew, h: eh };
+      if (low) o.bubble = { x0: W / 2 + 52 * s, y0: o.title + 58, y1: floor - 145 * s, max: 260, tail: 'left' };
+      var ew = v === '5' ? Math.min(W * 0.76, 400) : 100 * s, eh = ew * 124 / 180;
+      o.env = v === '5' ? { x: (W - ew) / 2, y: H * 0.54 - eh / 2, w: ew, h: eh } : { x: W / 2 - 31 * s - ew / 2, y: floor - 57 * s, w: ew, h: eh };
     }
     o.floor = floor || (bot - 96);
     if (o.map) o.mapH = 180 * o.map.s;
@@ -182,7 +183,7 @@
     el._r = r;
     if (dur && o && !reduce) {
       el.style.transform = 'translate3d(' + (o.x - r.x).toFixed(2) + 'px,' + (o.y - r.y).toFixed(2) + 'px,0) scale(' + ((o.w || r.w) / r.w).toFixed(4) + ')';
-      void el.offsetWidth;
+      el.getBoundingClientRect();   // fuerza el recálculo (los SVG no tienen offsetWidth)
       el.style.transition = 'transform ' + dur + 's ' + (ease || 'cubic-bezier(.45,.05,.25,1)') + ', opacity .6s ease';
     } else el.style.transition = 'opacity .6s ease';
     el.style.transform = 'none';
@@ -315,6 +316,8 @@
     return Math.hypot(p.x - ref.x, p.y - ref.y) > 0.16 * r.width ? ref : p;
   }
   function mouth() { return svgPoint(headG, 100, 105); }
+  // centro de la abertura de la boca abierta: ahí termina el viaje de la uva
+  function bite() { return svgPoint(headG, 100, 112.5); }
 
   // inclina un poco la cabeza hacia un punto (o la endereza)
   function look(p) {
@@ -334,7 +337,7 @@
     bubble.style.width = Math.ceil(tw + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 6) + 'px';
     bubble.style.transform = tr; void bubble.offsetWidth; bubble.style.transition = '';
     var bw = bubble.offsetWidth, bh = bubble.offsetHeight, x, y;
-    if (b.tail === 'left') { x = Math.min(b.x0, W - 8 - bw); y = b.y1 - bh; bubble.style.transformOrigin = '20px 100%'; }
+    if (b.tail === 'left') { x = Math.min(b.x0, W - 8 - bw); y = Math.max(b.y0, b.y1 - bh); bubble.style.transformOrigin = '20px 100%'; }
     else {
       x = clamp(b.x - bw / 2, 12, W - 12 - bw); y = Math.max(S.t + 8, b.bottom - bh - 8);
       var tx = clamp(b.tx - x, 26, bw - 26);
@@ -378,6 +381,7 @@
     g.el.style.transition = dur && !reduce ? 'transform ' + dur + 's ' + (ease || 'cubic-bezier(.45,.05,.25,1)') + ', opacity .5s ease' : 'opacity .5s ease';
     setPos(g, p.x, p.y, 1);
   }
+  function fixHome(g) { var p = home(g); if (Math.hypot(p.x - g.x, p.y - g.y) > 1) moveHome(g, 0.25); }
   // animación con Web Animations; al terminar deja la posición fija
   function fly(g, frames, ms, easing, done) {
     if (g.anim) { g.anim.onfinish = null; g.anim.cancel(); }
@@ -413,21 +417,13 @@
   function bind(g0) {
     var el = g0.el;
     el.addEventListener('pointerdown', function (e) {
-      if (e.button > 0 || e.isPrimary === false) return;
+      if (e.button > 0) return;   // vale cualquier dedo: puede tener otro apoyado al sostener el teléfono
       e.preventDefault(); lastPointer = performance.now();
       if (drag || locked) return;
       var g = nearest(e.clientX, e.clientY); if (!g) return;
       try { g.el.setPointerCapture(e.pointerId); } catch (err) { /* no-op */ }
       grab(g, e);
     });
-    el.addEventListener('pointermove', function (e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      drag.px = e.clientX; drag.py = e.clientY;
-      drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy));
-    });
-    el.addEventListener('pointerup', function (e) { if (drag && e.pointerId === drag.id) { lastPointer = performance.now(); drag.px = e.clientX; drag.py = e.clientY; release(false); } });
-    el.addEventListener('pointercancel', function (e) { if (drag && e.pointerId === drag.id) { lastPointer = performance.now(); release(true); } });
-    el.addEventListener('lostpointercapture', function (e) { if (drag && e.pointerId === drag.id && drag.g === g0) { lastPointer = performance.now(); release(true); } });
     // teclado y lectores de pantalla (los toques ya se atendieron arriba)
     el.addEventListener('click', function () {
       if (performance.now() - lastPointer < 600) return;
@@ -436,6 +432,21 @@
       taken(g0); send(g0);
     });
   }
+
+  // El movimiento se escucha en window: aunque falle la captura, nunca se pierde el dedo
+  window.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (e.pointerType === 'mouse' && e.buttons === 0) { release(false); return; }   // se soltó fuera de la ventana
+    drag.px = e.clientX; drag.py = e.clientY;
+    drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy));
+  });
+  window.addEventListener('pointerup', function (e) { if (drag && e.pointerId === drag.id) { drag.px = e.clientX; drag.py = e.clientY; release(false); } });
+  window.addEventListener('pointercancel', function (e) { if (drag && e.pointerId === drag.id) release(true); });
+  window.addEventListener('lostpointercapture', function (e) { if (drag && e.pointerId === drag.id && e.target === drag.g.el) release(true); }, true);
+  // llamada, bloqueo de pantalla o cambio de app a medio arrastre: la uva regresa
+  window.addEventListener('blur', function () { if (drag) release(true); });
+  window.addEventListener('pagehide', function () { if (drag) release(true); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && drag) release(true); });
 
   function taken() { // se tomó una uva: guarda el deseo anterior como estrella
     Sonido.pluck();
@@ -456,7 +467,14 @@
     // la uva sube un poco para que el dedo no la tape, y crece
     var lift = -(G * 0.5 + 24), tx = d.px + d.ox * (1 - e), ty = d.py + d.oy * (1 - e) + lift * e;
     if (d.moved < 6) { tx = d.px + d.ox; ty = d.py + d.oy - 8 * e; }
-    var f = d.moved < 6 ? 1 : 0.55;
+    var goal = mode === 'feed' ? bite() : { x: L.glass.cx, y: L.glass.y - 4.7 * G };
+    var gd = mode === 'feed' ? Math.min(Math.hypot(tx - goal.x, ty - goal.y), Math.hypot(d.px - goal.x, d.py - goal.y)) : glassDist(tx, ty);
+    if (d.moved >= 6 && gd < IMAN) { // el imán la atrae cada vez más
+      var pull = mode === 'feed' ? 0.94 * Math.pow(1 - gd / IMAN, 0.45) : 0.45 * Math.pow(1 - gd / IMAN, 0.8);
+      tx += (goal.x - tx) * pull; ty += (goal.y - ty) * pull;
+    }
+    if (mode === 'serve') glow(d.moved >= 6 && gd < IMAN);
+    var f = d.moved < 6 ? 1 : 0.6;
     setPos(g, g.x + (tx - g.x) * f, g.y + (ty - g.y) * f, 1 + 0.2 * e);
     look(g);
     if (mode === 'feed') {
@@ -466,12 +484,13 @@
     requestAnimationFrame(dragLoop);
   }
 
+  function glow(on) { glassF.classList.toggle('is-near', !!on); }   // el vasito brilla cuando la uva ya cuenta
   function glassDist(x, y) { // distancia al contorno del vaso (0 si está dentro)
     var c = L.glass, dx = Math.max(0, Math.abs(x - c.cx) - 2.1 * G), dy = Math.max(0, (c.y - 4.5 * G) - y, y - c.y);
     return Math.hypot(dx, dy);
   }
   function release(cancelled) {
-    var d = drag, g = d.g; drag = null;
+    var d = drag, g = d.g; drag = null; lastPointer = performance.now(); glow(false);
     g.el.classList.remove('is-drag');
     try { g.el.releasePointerCapture(d.id); } catch (e) { /* no-op */ }
     var ok = false, tap = d.moved < 10, h = home(g);
@@ -490,7 +509,7 @@
     var h = home(g), was = g.state, D = Math.hypot(g.x - h.x, g.y - h.y);
     g.state = 'fly'; g.home = was; locked = true; look(null); pose('is-open-mouth', false); Sonido.back();
     fly(g, [{ x: g.x, y: g.y, k: g.k }, { x: h.x, y: h.y, k: 1 }], clamp(D * 1.1, 180, 420), 'cubic-bezier(.3,.9,.3,1)', function () {
-      g.state = was; g.home = null; g.el.classList.remove('is-top'); locked = false; refresh();
+      g.state = was; g.home = null; g.el.classList.remove('is-top'); locked = false; fixHome(g); refresh();
       if (mode === 'feed' && eaten && !wishShown) showWish(eaten, true);   // su deseo vuelve: aún no tomó otra
     });
   }
@@ -505,7 +524,7 @@
       var b = G * 0.2;
       setTimeout(function () { if (g.state === 'fly') { Sonido.clink(g.slot); look(null); } }, reduce ? 40 : 190);
       fly(g, [{ x: rx, y: rim, k: 1, e: 'cubic-bezier(.5,0,.9,.55)' }, { x: h.x, y: h.y, k: 1, o: 0.5, e: 'cubic-bezier(.2,.6,.4,1)' }, { x: h.x, y: h.y - b, k: 1, o: 0.74, e: 'cubic-bezier(.6,0,.8,.4)' }, { x: h.x, y: h.y, k: 1 }], 400, null, function () {
-        g.state = 'glass'; g.home = null; served++; locked = false;
+        g.state = 'glass'; g.home = null; served++; locked = false; fixHome(g);
         $('#count').textContent = served;
         refresh(); keepFocus(g);
         if (served === 12) allServed();
@@ -528,36 +547,46 @@
   }
 
   function feed(g) {
-    locked = true; g.state = 'fly'; refresh(); look(g); pose('is-open-mouth');
-    var m = mouth(), D = Math.hypot(g.x - m.x, g.y - m.y), hole = g.slot, far = D > 60;
-    g.el.classList.add('is-top');
-    fly(g, [{ x: g.x, y: g.y, k: g.k, a: 1 }, { x: (g.x + m.x) / 2, y: Math.min(g.y, m.y) - (far ? G * 0.8 : 0), k: 1, o: 0.5, a: 1 }, { x: m.x, y: m.y + 2, k: 0.62, o: 0.88, a: 1 }, { x: m.x, y: m.y + 4, k: 0.35, a: 0 }], clamp(D * 1.9, 170, 620), 'ease-in-out', function () {
-      g.state = 'eaten'; g.el.classList.remove('is-on', 'is-top'); eaten++;
+    locked = true; g.state = 'fly'; refresh(); pose('is-open-mouth'); look(null);
+    var x0 = g.x, y0 = g.y, k0 = g.k, hole = g.slot, m = bite(), D = Math.hypot(x0 - m.x, y0 - m.y);
+    var ms = reduce ? 160 : clamp(D * 1.9, 200, 620), arc = D > 60 ? Math.min(G * 1.1, D * 0.3) : 0, t0 = performance.now(), run = playId;
+    g.el.classList.add('is-top'); g.el.style.transition = 'none';
+    (function step() {
+      if (run !== playId || g.state !== 'fly') return;
+      var t = clamp((performance.now() - t0) / ms, 0, 1), e = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+      m = bite();
+      // se encoge al final, ya sobre la boca, para caber justo en la abertura
+      setPos(g, x0 + (m.x - x0) * e, y0 + (m.y - y0) * e - arc * Math.sin(Math.PI * e), t < 0.6 ? k0 + (1 - k0) * t / 0.6 : 1 - 0.66 * (t - 0.6) / 0.4);
+      if (t < 1) { requestAnimationFrame(step); return; }
+      g.state = 'eaten'; g.el.classList.remove('is-on', 'is-top'); g.el.style.opacity = '0'; eaten++;
       settle(hole); swallow(eaten); keepFocusLater(g);
-    });
+    })();
   }
   var focusGrape = null;
   function keepFocusLater(g) { focusGrape = g.key ? g : null; }
 
+  // Ritmo: mordida y campanada a la vez → mastica mientras resuena → respiro → deseo
   function swallow(n) {
-    var m = mouth();
-    look(null);
-    pose('is-open-mouth', false); pose('is-chomp'); Sonido.nam(); FX.glitter(m.x, m.y, 12, 0.8);
-    later(function () { pose('is-chomp', false); pose('is-chewing'); }, 380);
-    later(function () { // UNA campanada y un número
-      Sonido.bell(n === 12);
+    var m = bite(), last = n === 12;
+    pose('is-open-mouth', false); pose('is-chomp'); Sonido.crunch();
+    later(function () { // la boca se cierra: UNA campanada y un número
+      Sonido.bell(last);
+      FX.glitter(m.x, m.y, 12, 0.8);
       clock.classList.remove('is-ringing'); void clock.offsetWidth; clock.classList.add('is-ringing');
       nums[n - 1].classList.add('is-lit', 'is-new');
       setClock((12 - n) * 0.25);
-    }, 420);
-    later(function () { showWish(n); }, 950);
-    later(function () { pose('is-chewing', false); }, 1500);
+    }, 90);
+    later(function () { pose('is-chomp', false); pose('is-chewing'); }, 170);
+    later(function () { Sonido.nam(); }, 340);
+    later(function () { pose('is-chewing', false); }, 1250);
+    var wishAt = last ? 2300 : 1500;
+    later(function () { showWish(n); }, wishAt);
     later(function () { // ya puede tomar la siguiente
       locked = false; refresh();
       if (focusGrape) { focusGrape.key = true; keepFocus(focusGrape); focusGrape = null; }
-      if (n === 12) allEaten();
-    }, n === 12 ? 2600 : 1100);
-    if (COMENTARIOS[n]) later(function () { if (eaten === n && wishShown === n) say(COMENTARIOS[n], 1300); }, 1700);
+      if (last) allEaten();
+    }, wishAt + (last ? 2600 : 350));
+    if (COMENTARIOS[n]) later(function () { if (eaten === n && wishShown === n) say(COMENTARIOS[n], 1300); }, wishAt + 900);
   }
 
   /* =========================================================
@@ -622,7 +651,7 @@
     envelope.className = 'envelope'; envelope.tabIndex = -1;
     $('#letter').classList.remove('is-in'); $all('.lp').forEach(function (p) { p.classList.remove('is-in'); });
     $('#letter-actions').classList.remove('is-shown'); $('#letter-more').classList.remove('is-shown'); letterScene.scrollTop = 0;
-    body.classList.remove('mapache-on', 'is-midnight');
+    body.classList.remove('mapache-on', 'is-midnight'); $('#flash').classList.remove('is-on');
     setLit(0); setClock(6);
     layout('0', 0);
     FX.setAmbient(true);
@@ -656,7 +685,7 @@
       p[0].classList.add('is-on'); place(p[0], p[1], 0.9, null, { x: p[1].x, y: p[1].y + off, w: p[1].w });
     });
     grapes.forEach(function (g) {
-      var h = home(g); g.el.style.transition = 'none'; setPos(g, h.x, h.y + (reduce ? 0 : off), 1); g.el.classList.add('is-on'); void g.el.offsetWidth; moveHome(g, 0.9);
+      var h = home(g); g.el.style.opacity = ''; g.el.style.transition = 'none'; setPos(g, h.x, h.y + (reduce ? 0 : off), 1); g.el.classList.add('is-on'); void g.el.offsetWidth; moveHome(g, 0.9);
     });
     later(function () { mode = 'serve'; locked = false; refresh(); }, 950);
   }
@@ -685,28 +714,32 @@
   // ---------- Escena 4: medianoche ----------
   function scene4() {
     storeWish();
-    showScene(4); body.classList.add('mapache-on', 'is-midnight'); mode = null; refresh();
+    showScene(4); body.classList.add('mapache-on'); body.classList.remove('is-midnight'); mode = null; refresh();
     grapes.forEach(function (g) { g.el.classList.remove('is-on'); });
     [glassB, glassF].forEach(function (e) { e.classList.remove('is-on'); });
-    setClock(0); setLit(12);
     layout('4', 1.1);
     envelope.className = 'envelope';
-    Sonido.bell(true);
-    clock.classList.remove('is-ringing'); void clock.offsetWidth; clock.classList.add('is-ringing');
-    later(function () { Fuegos.set(1.5); Fuegos.launch(W * 0.25, H * 0.2); Fuegos.launch(W * 0.76, H * 0.26); }, 450);
-    later(function () { pose('is-throwing'); Sonido.whoosh(); }, 1200);
-    later(function () { FX.cannons(120); FX.rain(130, 6); }, 2100);
-    later(function () { $('#finale-title').classList.add('is-writing'); Sonido.shine(); }, 2500);
-    later(function () { pose('is-throwing', false); pose('arms-up'); pose('is-happy'); pose('is-celebrating'); }, 4800);
-    later(function () { ['arms-up', 'is-happy', 'is-celebrating'].forEach(function (c) { pose(c, false); }); }, 7400);
+    setLit(12); Sonido.hushParty();
+    later(function () { // ¡las doce!
+      setClock(0); Sonido.bell(true); Sonido.cheer();
+      clock.classList.remove('is-ringing'); void clock.offsetWidth; clock.classList.add('is-ringing');
+      body.classList.add('is-midnight'); $('#flash').classList.remove('is-on'); void $('#flash').offsetWidth; $('#flash').classList.add('is-on');
+      (wide() ? [[0.4, 0.2], [0.8, 0.24], [0.6, 0.12], [0.34, 0.38], [0.9, 0.4]] : [[0.13, 0.2], [0.87, 0.24], [0.2, 0.1], [0.1, 0.4], [0.9, 0.42]]).forEach(function (p, i) { later(function () { Fuegos.launch(W * p[0], H * p[1]); }, i * 170); });
+      Fuegos.set(2.4);
+    }, 900);
+    later(function () { pose('is-throwing'); Sonido.whoosh(); }, 1900);
+    later(function () { FX.cannons(150); FX.rain(170, 7); }, 2700);
+    later(function () { $('#finale-title').classList.add('is-writing'); Sonido.shine(); (wide() ? [0.36, 0.6, 0.85] : [0.1, 0.18, 0.88]).forEach(function (x) { Fuegos.launch(W * x, H * rand(0.08, 0.24)); }); }, 3200);
+    later(function () { pose('is-throwing', false); pose('arms-up'); pose('is-happy'); pose('is-celebrating'); }, 5500);
+    later(function () { ['arms-up', 'is-happy', 'is-celebrating'].forEach(function (c) { pose(c, false); }); }, 8300);
     later(function () { // saca el sobre
-      Fuegos.set(0.7); pose('is-offering'); Sonido.paper();
+      Fuegos.set(0.6); pose('is-offering'); Sonido.paper();
       var e = L.env, k = 0.15;
       place(envelope, e, 0.9, 'cubic-bezier(.34,1.4,.5,1)', { x: e.x + e.w * (1 - k) / 2, y: e.y - e.h * 0.25, w: e.w * k });
       envelope.classList.add('is-on');
-    }, 8000);
-    later(function () { say('Marcus me pidió que le entregara esto'); }, 8900);
-    later(function () { envelope.classList.add('is-ready'); envelope.tabIndex = 0; $('#env-hint').classList.add('is-shown'); }, 9800);
+    }, 9300);
+    later(function () { say('Marcus me pidió que le entregara esto'); }, 10200);
+    later(function () { envelope.classList.add('is-ready'); envelope.tabIndex = 0; $('#env-hint').classList.add('is-shown'); }, 11200);
   }
 
   // ---------- Escena 5: la carta ----------
@@ -716,11 +749,11 @@
     envelope.classList.remove('is-ready'); envelope.classList.add('is-on'); envelope.tabIndex = -1;
     setClock(0); setLit(12); FX.setAmbient(false);
     layout('5', 0.9);
-    Fuegos.set(0.22, true); Sonido.stopParty(2.5); Sonido.paper();
+    Fuegos.set(0.13, true); FX.clear(); Sonido.stopParty(1.6); Sonido.paper();
     later(function () { envelope.classList.add('is-open'); }, 900);
-    later(function () { envelope.classList.add('is-out'); Sonido.paper(); Sonido.startLetter(); }, 2000);
-    later(function () { envelope.classList.add('is-gone'); $('#letter').classList.add('is-in'); letterScene.scrollTop = 0; }, 3100);
-    later(function () { envelope.classList.remove('is-on'); revealLetter(0); }, 4000);
+    later(function () { envelope.classList.add('is-out'); Sonido.paper(); Sonido.startLetter(); }, 2200);
+    later(function () { envelope.classList.add('is-gone'); $('#letter').classList.add('is-in'); letterScene.scrollTop = 0; }, 3500);
+    later(function () { envelope.classList.remove('is-on'); revealLetter(0); }, 4600);
   }
   // Cada párrafo espera a que se lea el anterior y a estar a la vista
   function revealLetter(i) {
@@ -730,7 +763,7 @@
     if (box.top > H - Math.min(90, box.height * 0.6 + 20)) { more.classList.add('is-shown'); timers.push(setTimeout(function () { revealLetter(i); }, 160)); return; }
     more.classList.remove('is-shown');
     ps[i].classList.add('is-in');
-    later(function () { revealLetter(i + 1); }, clamp(ps[i].textContent.length * 26, 1300, 4200));
+    later(function () { revealLetter(i + 1); }, clamp(ps[i].textContent.length * 36, 1700, 6500));
   }
 
   var runners = [scene0, scene1, scene2, scene3, scene4, scene5];

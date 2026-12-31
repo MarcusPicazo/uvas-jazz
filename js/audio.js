@@ -147,7 +147,6 @@ window.Sonido = (function () {
   function nam() {
     if (!on()) return;
     var t = ctx.currentTime;
-    puff({ f: 1500, to: 600, t: t, d: 0.06, g: 0.2, q: 1.1 });
     [[0, 235, 0.3, 1], [0.36, 205, 0.24, 0.6]].forEach(function (s) {
       var t0 = t + 0.03 + s[0], os = ctx.createOscillator(), out = ctx.createGain();
       os.type = 'sawtooth';
@@ -171,6 +170,25 @@ window.Sonido = (function () {
     });
   }
 
+  // mordisco: dos crujidos cortos y jugosos
+  function crunch() {
+    if (!on()) return;
+    var t = ctx.currentTime;
+    puff({ f: 1900, to: 700, t: t + 0.05, d: 0.05, g: 0.42, q: 1 });
+    puff({ f: 3200, to: 1300, t: t + 0.08, d: 0.035, g: 0.2, q: 1.2 });
+    tone({ f: 260, to: 120, t: t + 0.05, a: 0.003, d: 0.07, g: 0.2 });
+  }
+
+  /* ---------- las doce en punto: vítores lejanos y un acorde que se abre ---------- */
+  function hushParty() { if (on()) ramp(party.gain, 0.12, 0.6); }
+  function cheer() {
+    if (!on()) return;
+    var t = ctx.currentTime;
+    [146.8, 220, 293.7, 370, 440, 587.3, 740].forEach(function (f, i) { tone({ f: f, t: t + 0.12 + i * 0.09, a: 0.5, d: 5.5, g: 0.05, type: 'triangle', rev: 0.7 }); });
+    [[700, 0.13], [1250, 0.1], [2100, 0.045]].forEach(function (c) { puff({ f: c[0], to: c[0] * 0.8, t: t + 0.15, a: 0.8, d: 4.8, g: c[1], q: 1.1, rev: 0.4 }); });
+    ramp(party.gain, 0.85, 2);
+  }
+
   /* ---------- brillo al salir un deseo ---------- */
   function shine() {
     if (!on()) return;
@@ -191,7 +209,7 @@ window.Sonido = (function () {
     var t = ctx.currentTime;
     if (t - lastBoom < 0.09) return;
     lastBoom = t;
-    var v = soft ? 0.05 : rand(0.16, 0.28);
+    var v = soft ? 0.018 : rand(0.16, 0.28);
     puff({ type: 'lowpass', f: rand(500, 900), to: 70, t: t, a: 0.004, d: 0.75, g: v * 1.6, q: 0.5, rev: 0.6 });
     tone({ f: 105, to: 42, glide: 0.3, t: t, a: 0.004, d: 0.4, g: v });
     if (!soft && Math.random() < 0.6) for (var i = 0; i < 12; i++) puff({ f: rand(3000, 7500), t: t + 0.3 + rand(0, 0.8), d: 0.02, g: rand(0.012, 0.045), q: 1.6 });
@@ -281,7 +299,7 @@ window.Sonido = (function () {
   function setMuted(m) { muted = m; if (ctx && started) ramp(master.gain, m ? 0 : 1, m ? 0.2 : 0.5); }
 
   return {
-    start: start, setMuted: setMuted, bell: bell, clink: clink, pluck: pluck, back: back, nam: nam, shine: shine, star: star,
+    start: start, setMuted: setMuted, bell: bell, clink: clink, pluck: pluck, back: back, nam: nam, crunch: crunch, cheer: cheer, hushParty: hushParty, shine: shine, star: star,
     paper: paper, whoosh: whoosh, rocket: rocket, boom: boom,
     startParty: startParty, stopParty: stopParty, startLetter: startLetter, stopLetter: stopLetter,
     context: function () { return ctx; }
