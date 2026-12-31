@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050816">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Para Jazz 🍇</title>
+<meta name="description" content="Mapache Mapachoso te invita a comer las uvas.">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="Para Jazz 🍇">
+<meta property="og:description" content="Mapache Mapachoso te invita a comer las uvas.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Para Jazz 🍇">
+<meta name="twitter:description" content="Mapache Mapachoso te invita a comer las uvas.">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍇</text></svg>">
+<link rel="preload" href="fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dancing-script.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-scene="0">
+
+<!-- Degradados y símbolos compartidos -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="g-uva" cx="36%" cy="30%" r="74%">
+      <stop offset="0%" stop-color="#fbfbc9"/><stop offset="26%" stop-color="#e2e57f"/>
+      <stop offset="62%" stop-color="#b3bd49"/><stop offset="100%" stop-color="#6d7f25"/>
+    </radialGradient>
+    <radialGradient id="g-uva-luz" cx="68%" cy="76%" r="42%">
+      <stop offset="0%" stop-color="#ffe9a0" stop-opacity=".85"/><stop offset="100%" stop-color="#ffe9a0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g-oro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7e6b8"/><stop offset="50%" stop-color="#cda45e"/><stop offset="100%" stop-color="#9c7637"/>
+    </linearGradient>
+    <symbol id="uva" viewBox="0 0 40 40" overflow="visible">
+      <circle cx="20" cy="20" r="19.3" fill="url(#g-uva)" stroke="#59691c" stroke-width="1"/>
+      <circle cx="20" cy="20" r="18.6" fill="url(#g-uva-luz)"/>
+      <path d="M 20,2.5 Q 23.5,20 20,37.5" fill="none" stroke="#f6f6bd" stroke-width=".8" opacity=".28"/>
+      <ellipse cx="13.4" cy="11.6" rx="5.6" ry="3.7" transform="rotate(-36 13.4 11.6)" fill="#fff" opacity=".88"/>
+      <circle cx="8.4" cy="19.4" r="1.5" fill="#fff" opacity=".6"/>
+      <circle cx="24" cy="4.6" r="1.7" fill="#6b4f22" opacity=".75"/>
+    </symbol>
+    <symbol id="estrella" viewBox="-12 -12 24 24" overflow="visible">
+      <path d="M 0,-11 Q 1.5,-1.5 11,0 Q 1.5,1.5 0,11 Q -1.5,1.5 -11,0 Q -1.5,-1.5 0,-11 Z" fill="#fff3cd"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- =========================================================
+     MUNDO (capa fija de fondo): noche, ciudad, reloj, balcón
+     ========================================================= -->
+<div id="world" class="world" aria-hidden="true">
+  <div class="sky"></div>
+  <div id="tiny-stars" class="tiny-stars"></div>
+  <canvas id="fireworks" class="fireworks"></canvas>
+  <div id="bokeh-far" class="bokeh"></div>
+  <svg id="city" class="city" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice"></svg>
+
+  <!-- Reloj de torre: la carátula mide 200 unidades y su centro está en (0,0) -->
+  <div id="clock" class="clock">
+    <svg viewBox="-140 -210 280 1300" overflow="visible">
+      <defs>
+        <linearGradient id="g-torre" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#0b1230"/><stop offset="42%" stop-color="#1b2757"/><stop offset="100%" stop-color="#0a1029"/>
+        </linearGradient>
+        <radialGradient id="g-caratula" cx="50%" cy="42%" r="62%">
+          <stop offset="0%" stop-color="#22305f"/><stop offset="70%" stop-color="#121b40"/><stop offset="100%" stop-color="#0a1130"/>
+        </radialGradient>
+        <radialGradient id="g-num"><stop offset="0%" stop-color="#ffdf8f" stop-opacity=".85"/><stop offset="100%" stop-color="#ffdf8f" stop-opacity="0"/></radialGradient>
+        <radialGradient id="g-halo"><stop offset="35%" stop-color="#f4cf82" stop-opacity=".55"/><stop offset="100%" stop-color="#f4cf82" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle id="clock-halo" r="200" fill="url(#g-halo)"/>
+      <!-- torre -->
+      <path d="M 0,-206 L 6,-178 L 84,-112 L -84,-112 L -6,-178 Z" fill="url(#g-torre)" stroke="#cda45e" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cy="-206" r="5" fill="#e8c788"/>
+      <path d="M -116,-104 L 116,-104 L 116,120 L 128,132 L 128,146 L 114,146 L 114,1090 L -114,1090 L -114,146 L -128,146 L -128,132 L -116,120 Z" fill="url(#g-torre)"/>
+      <path d="M -122,-112 L 122,-112 L 122,-102 L -122,-102 Z M -128,132 L 128,132 L 128,144 L -128,144 Z" fill="#cda45e" opacity=".85"/>
+      <path d="M -92,170 L -92,1090 M 92,170 L 92,1090 M -30,170 L -30,1090 M 30,170 L 30,1090" stroke="#cda45e" stroke-width="1.2" opacity=".2"/>
+      <!-- carátula -->
+      <circle r="101" fill="#0a1029"/>
+      <circle r="98" fill="url(#g-caratula)" stroke="url(#g-oro)" stroke-width="5"/>
+      <circle r="89" fill="none" stroke="#cda45e" stroke-width=".9" opacity=".7"/>
+      <g id="clock-ticks"></g>
+      <g id="clock-nums"></g>
+      <g id="hand-h" class="hand"><path d="M -4.2,12 L -3.4,-26 L 0,-37 L 3.4,-26 L 4.2,12 Z" fill="#f0dcae" stroke="#7b5c27" stroke-width="1"/></g>
+      <g id="hand-m" class="hand"><path d="M -3,16 L -2.2,-44 L 0,-54 L 2.2,-44 L 3,16 Z" fill="#f0dcae" stroke="#7b5c27" stroke-width="1"/></g>
+      <circle r="6.5" fill="url(#g-oro)" stroke="#7b5c27" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <div id="wish-stars" class="wish-stars"></div>
+  <div id="balcony" class="balcony"></div>
+  <div class="floor-glow"></div>
+  <div id="bokeh-near" class="bokeh bokeh--near"></div>
+  <div class="dim"></div>
+</div>
+
+<!-- =========================================================
+     ACTORES: mapache, mesa, uvas, vasito y sobre (los coloca el JS)
+     ========================================================= -->
+<div id="actors" class="actors">
+
+  <div id="mapache" class="mapache" aria-hidden="true">
+    <div class="mapache-shadow"></div>
+    <div class="mapache-bob">
+      <!-- Mapache Mapachoso: copia literal del personaje de graduacion-jazz
+           (mismo viewBox, coordenadas, colores y trazos). Lo único nuevo son
+           las capas de ropa, todas con la clase "ropa". -->
+      <svg id="mapache-svg" viewBox="-40 -30 350 250" xmlns="http://www.w3.org/2000/svg" overflow="visible" role="img" aria-label="Mapache Mapachoso de gala, con esmoquin y sombrero de copa">
+        <defs>
+          <clipPath id="tail-clip"><path d="M 130,150 Q 240,200 270,70 C 200,40 150,10 110,80 L 120,120 Z" /></clipPath>
+        </defs>
+        <g id="tail">
+          <path d="M 130,150 Q 240,200 270,70 C 200,40 150,10 110,80 L 120,120 Z" fill="#9ca3af" stroke="#4b5563" stroke-width="7" />
+          <g clip-path="url(#tail-clip)">
+            <path d="M 155,105 L 195,165" stroke="#374151" stroke-width="22" stroke-linecap="round" />
+            <path d="M 185,75 L 230,135" stroke="#374151" stroke-width="22" stroke-linecap="round" />
+            <path d="M 215,50 L 255,105" stroke="#374151" stroke-width="20" stroke-linecap="round" />
+          </g>
+        </g>
+        <g id="body-group">
+          <ellipse cx="100" cy="135" rx="55" ry="50" fill="#9ca3af" stroke="#4b5563" stroke-width="6" />
+          <ellipse cx="100" cy="140" rx="35" ry="32" fill="#f3f4f6" />
+          <!-- ROPA (capa nueva): esmoquin negro, camisa blanca, solapas de satín dorado y botones -->
+          <g id="esmoquin" class="ropa">
+            <path d="M 66,108 L 100,186 L 134,108 Z" fill="#f7f4ea" />
+            <path d="M 91,146 L 95,170 M 109,146 L 105,170" fill="none" stroke="#d9d3c0" stroke-width="1.3" stroke-linecap="round" />
+            <circle cx="100" cy="162" r="2.7" fill="#e8c788" stroke="#8a6a32" stroke-width="1" />
+            <circle cx="100" cy="171.5" r="2.7" fill="#e8c788" stroke="#8a6a32" stroke-width="1" />
+            <path d="M 60,104 C 42,110 37,146 37,177 Q 38,187 49,187 L 90,187 Q 97,187 99,182 L 72,108 Z" fill="#111219" stroke="#05060a" stroke-width="4" stroke-linejoin="round" />
+            <path d="M 140,104 C 158,110 163,146 163,177 Q 162,187 151,187 L 110,187 Q 103,187 101,182 L 128,108 Z" fill="#111219" stroke="#05060a" stroke-width="4" stroke-linejoin="round" />
+            <path d="M 44,138 Q 41,160 41.5,177" fill="none" stroke="#3a3e4f" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M 156,138 Q 159,160 158.5,177" fill="none" stroke="#3a3e4f" stroke-width="2" stroke-linecap="round" opacity=".7" />
+            <path d="M 73,108 L 99,181 L 82,166 L 66,147 L 70,139 L 62,134 L 62,110 Z" fill="#cda45e" stroke="#8a6a32" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M 127,108 L 101,181 L 118,166 L 134,147 L 130,139 L 138,134 L 138,110 Z" fill="#cda45e" stroke="#8a6a32" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M 72,120 L 93,173" fill="none" stroke="#f0dcae" stroke-width="2" stroke-linecap="round" />
+            <path d="M 128,120 L 107,173" fill="none" stroke="#f0dcae" stroke-width="2" stroke-linecap="round" />
+          </g>
+
+
+
+          <g id="feet">
+            <path d="M 45,170 L 85,170 L 65,185 Z" fill="#6b7280" stroke="#4b5563" stroke-width="4" />
+            <path d="M 155,170 L 115,170 L 135,185 Z" fill="#6b7280" stroke="#4b5563" stroke-width="4" />
+          </g>
+          <!-- ROPA (capa nueva): #bowtie de orquesta-mapache, bajado para que asome bajo la barbilla -->
+          <g id="mono" class="ropa"><g id="bowtie" transform="translate(0,31)">
+            <path d="M 100,104 L 84,96 L 84,113 Z" fill="#cda45e" stroke="#8a6a32" stroke-width="2"/>
+            <path d="M 100,104 L 116,96 L 116,113 Z" fill="#cda45e" stroke="#8a6a32" stroke-width="2"/>
+            <circle cx="100" cy="104" r="5.5" fill="#e8c788" stroke="#8a6a32" stroke-width="1.6"/>
+          </g></g>
+          <g id="head">
+            <path d="M 40,50 L 20,10 L 75,30 Z" fill="#9ca3af" stroke="#4b5563" stroke-width="6" />
+            <path d="M 38,42 L 25,18 L 65,30 Z" fill="#fbcfe8" />
+            <path d="M 160,50 L 180,10 L 125,30 Z" fill="#9ca3af" stroke="#4b5563" stroke-width="6" />
+            <path d="M 162,42 L 175,18 L 135,30 Z" fill="#fbcfe8" />
+            <ellipse cx="100" cy="75" rx="70" ry="52" fill="#9ca3af" stroke="#4b5563" stroke-width="6" />
+            <path d="M 30,75 L 30,45 Q 100,60 170,45 L 170,75 Q 170,105 100,85 Q 30,105 30,75 Z" fill="#4b5563" />
+            <ellipse cx="100" cy="98" rx="35" ry="25" fill="#f3f4f6" />
+            <g id="eyes-group">
+              <circle cx="65" cy="72" r="12" fill="#111827" /><circle cx="62" cy="68" r="4" fill="white" />
+              <circle cx="135" cy="72" r="12" fill="#111827" /><circle cx="132" cy="68" r="4" fill="white" />
+            </g>
+            <ellipse cx="100" cy="90" rx="8" ry="6" fill="#111827" />
+            <path id="mouth-smile" d="M 88,105 Q 100,118 112,105" fill="none" stroke="#111827" stroke-width="4" stroke-linecap="round" />
+            <g id="mouth-open">
+              <path d="M 80,98 Q 100,138 120,98 Q 100,114 80,98 Z" fill="#7f1d1d" stroke="#111827" stroke-width="2" />
+              <path d="M 84,99 L 90,89 L 96,99 Z" fill="#f8fafc" />
+              <path d="M 116,99 L 110,89 L 104,99 Z" fill="#f8fafc" />
+              <ellipse cx="100" cy="119" rx="8" ry="5" fill="#fb7185" />
+            </g>
+            <!-- ROPA (capa nueva): #top-hat de orquesta-mapache, a escala para caber entre las orejas -->
+            <g id="sombrero" class="ropa"><g id="top-hat" transform="translate(30,1) scale(.7)">
+              <ellipse cx="100" cy="30" rx="44" ry="8" fill="#0c0d12" stroke="#05060a" stroke-width="3"/>
+              <path d="M 70,30 L 73,-15 Q 100,-24 127,-15 L 130,30 Z" fill="#111219" stroke="#05060a" stroke-width="3"/>
+              <rect x="71" y="11" width="58" height="11" fill="#cda45e"/>
+            </g></g>
+          </g>
+          <g id="arms">
+            <g id="arm-left">
+              <path d="M 60,130 L 75,160 L 90,150" fill="none" stroke="#6b7280" stroke-width="14" stroke-linecap="round" />
+              <!-- ROPA (capa nueva): manga negra, puño blanco y mancuernilla -->
+              <g class="ropa manga">
+                <path d="M 60,130 L 75,160 L 77,158.7" fill="none" stroke="#05060a" stroke-width="21" stroke-linejoin="round" />
+                <circle cx="60" cy="130" r="10.5" fill="#05060a" />
+                <path d="M 75.5,159.7 L 83.2,154.8" fill="none" stroke="#8d8877" stroke-width="19.5" />
+                <path d="M 76.5,159 L 82.2,155.4" fill="none" stroke="#f7f4ea" stroke-width="17" />
+                <path d="M 60,130 L 75,160 L 76.2,159.2" fill="none" stroke="#111219" stroke-width="17" stroke-linejoin="round" />
+                <circle cx="60" cy="130" r="8.5" fill="#111219" />
+                <path d="M 55,133 L 67.5,158" fill="none" stroke="#3a3e4f" stroke-width="2.2" stroke-linecap="round" opacity="1" />
+                <circle cx="82" cy="162" r="2.5" fill="#e8c788" stroke="#8a6a32" stroke-width="1" />
+              </g>
+            </g>
+            <g id="arm-right">
+              <path d="M 140,130 L 125,160 L 110,150" fill="none" stroke="#6b7280" stroke-width="14" stroke-linecap="round" />
+              <!-- ROPA (capa nueva): manga negra, puño blanco y mancuernilla -->
+              <g class="ropa manga">
+                <path d="M 140,130 L 125,160 L 123,158.7" fill="none" stroke="#05060a" stroke-width="21" stroke-linejoin="round" />
+                <circle cx="140" cy="130" r="10.5" fill="#05060a" />
+                <path d="M 124.5,159.7 L 116.8,154.8" fill="none" stroke="#8d8877" stroke-width="19.5" />
+                <path d="M 123.5,159 L 117.8,155.4" fill="none" stroke="#f7f4ea" stroke-width="17" />
+                <path d="M 140,130 L 125,160 L 123.8,159.2" fill="none" stroke="#111219" stroke-width="17" stroke-linejoin="round" />
+                <circle cx="140" cy="130" r="8.5" fill="#111219" />
+                <path d="M 145,133 L 132.5,158" fill="none" stroke="#3a3e4f" stroke-width="2.2" stroke-linecap="round" opacity=".6" />
+                <circle cx="118" cy="162" r="2.5" fill="#e8c788" stroke="#8a6a32" stroke-width="1" />
+              </g>
+            </g>
+          </g>
+          <!-- ROPA (capa nueva): jazmín blanco en la solapa -->
+          <g id="jazmin" class="ropa" transform="translate(126,138) scale(1.08)">
+            <path d="M 2,3 Q 9,3 12,9 Q 5,11 2,3 Z" fill="#5f8a63" stroke="#355f3f" stroke-width=".8" />
+            <g fill="#fffdf6" stroke="#cdbf9c" stroke-width=".8"><ellipse cx="0" cy="-5" rx="2.9" ry="5" transform="rotate(0)"/><ellipse cx="0" cy="-5" rx="2.9" ry="5" transform="rotate(72)"/><ellipse cx="0" cy="-5" rx="2.9" ry="5" transform="rotate(144)"/><ellipse cx="0" cy="-5" rx="2.9" ry="5" transform="rotate(216)"/><ellipse cx="0" cy="-5" rx="2.9" ry="5" transform="rotate(288)"/></g>
+            <circle r="2" fill="#f2cf6b" />
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <svg id="table" class="table" aria-hidden="true">
+    <defs>
+      <linearGradient id="g-mantel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d9d3c6"/><stop offset="45%" stop-color="#f6f2e8"/><stop offset="100%" stop-color="#fffdf7"/></linearGradient>
+      <linearGradient id="g-caida" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e9e3d5"/><stop offset="100%" stop-color="#a9a496"/></linearGradient>
+      <radialGradient id="g-vela" cx="50%" cy="35%" r="60%"><stop offset="0%" stop-color="#ffe3a6" stop-opacity=".5"/><stop offset="100%" stop-color="#ffe3a6" stop-opacity="0"/></radialGradient>
+    </defs>
+    <path id="table-drop" fill="url(#g-caida)"/>
+    <path id="table-folds" fill="none" stroke="#8d8878" stroke-width="6" stroke-linecap="round" opacity=".28"/>
+    <path id="table-top" fill="url(#g-mantel)"/>
+    <path id="table-light" fill="url(#g-vela)"/>
+    <path id="table-trim" fill="none" stroke="#cda45e" stroke-width="2.2"/>
+    <path id="table-trim2" fill="none" stroke="#cda45e" stroke-width=".9" opacity=".7"/>
+  </svg>
+
+  <svg id="vine" class="vine" viewBox="-24 -30 48 52" overflow="visible" aria-hidden="true">
+    <ellipse cx="0" cy="18.4" rx="13" ry="2.6" fill="#3b3524" opacity=".2"/>
+    <g fill="none" stroke="#7d6a2e" stroke-linecap="round">
+      <path d="M -6,-28 Q -2,-22 0,-16" stroke-width="2.6"/>
+      <path d="M 0,-17 L 0,12 M 0,-15 L -9,-12 M 0,-15 L 9,-12 M 0,-7 L -14,-4 M 0,-7 L 14,-4 M 0,-3 L -5,-2 M 0,-3 L 5,-2 M 0,3 L -10,5 M 0,3 L 10,5 M 0,9 L -5,13 M 0,9 L 5,13" stroke-width="1.3"/>
+    </g>
+    <g id="vine-leaf">
+      <path d="M -1,-19 C 4,-31 13,-31 15,-27 C 20,-29 24,-24 21,-20 C 24,-16 19,-12 15,-14 C 11,-11 4,-13 -1,-19 Z" fill="#5d7f3b" stroke="#3c5626" stroke-width=".7"/>
+      <path d="M -1,-19 Q 9,-22 20,-20 M 7,-21 L 13,-27 M 8,-20.6 L 14,-15" fill="none" stroke="#9dbb6c" stroke-width=".7" stroke-linecap="round"/>
+      <path d="M -2,-20 C -8,-30 -15,-27 -14,-23 C -19,-21 -16,-15 -12,-16 C -9,-14 -4,-16 -2,-20 Z" fill="#6e9147" stroke="#3c5626" stroke-width=".7"/>
+      <path d="M -2,-20 Q -8,-21 -14,-20" fill="none" stroke="#a9c778" stroke-width=".7" stroke-linecap="round"/>
+    </g>
+  </svg>
+
+  <!-- vasito: capa trasera y delantera; las uvas viven entre las dos -->
+  <svg id="glass-back" class="glass glass--back" viewBox="-24 -48 48 50" overflow="visible" aria-hidden="true">
+    <ellipse cx="0" cy="0.6" rx="21" ry="3" fill="#2c2717" opacity=".28"/>
+    <path d="M -22.8,-45 L -19.6,-1.6 Q -19.4,0.6 -16,0.9 Q 0,2.4 16,0.9 Q 19.4,0.6 19.6,-1.6 L 22.8,-45 Z" fill="#cfe0ee" opacity=".3"/>
+    <path d="M -22.8,-45 A 22.8 3.4 0 0 1 22.8,-45" fill="none" stroke="#b98d45" stroke-width="1.1"/>
+  </svg>
+  <svg id="glass-front" class="glass glass--front" viewBox="-24 -48 48 50" overflow="visible" aria-hidden="true">
+    <defs>
+      <linearGradient id="g-vidrio" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#fff" stop-opacity=".5"/><stop offset="12%" stop-color="#fff" stop-opacity=".1"/>
+        <stop offset="50%" stop-color="#fff" stop-opacity=".02"/><stop offset="88%" stop-color="#fff" stop-opacity=".12"/><stop offset="100%" stop-color="#fff" stop-opacity=".42"/>
+      </linearGradient>
+      <linearGradient id="g-borde" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#a87b33"/><stop offset="30%" stop-color="#f7e3ae"/><stop offset="60%" stop-color="#cda45e"/><stop offset="100%" stop-color="#8a6a32"/></linearGradient>
+    </defs>
+    <path d="M -22.8,-45 L -19.6,-1.6 Q -19.4,0.6 -16,0.9 Q 0,2.4 16,0.9 Q 19.4,0.6 19.6,-1.6 L 22.8,-45 A 22.8 3.4 0 0 1 -22.8,-45 Z" fill="url(#g-vidrio)" stroke="#8fa3b8" stroke-width=".55" stroke-opacity=".8"/>
+    <path d="M -19.4,-1.5 Q 0,0.4 19.4,-1.5 L 19.2,-0.4 Q 18.6,0.7 16,0.9 Q 0,2.4 -16,0.9 Q -18.6,0.7 -19.2,-0.4 Z" fill="#fff" opacity=".5"/>
+    <path d="M -19.4,-39 L -17,-6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".7" fill="none"/>
+    <path d="M -16.4,-38 L -15.2,-22" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".55" fill="none"/>
+    <path d="M 19.6,-36 L 17.6,-12" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".5" fill="none"/>
+    <path d="M -22.8,-45 A 22.8 3.4 0 0 0 22.8,-45" fill="none" stroke="url(#g-borde)" stroke-width="1.7"/>
+    <path d="M -22.4,-41.3 A 22.4 3.3 0 0 0 22.4,-41.3" fill="none" stroke="url(#g-borde)" stroke-width=".6" opacity=".8"/>
+  </svg>
+
+  <!-- aquí el JS crea las 12 uvas -->
+  <div id="grapes" class="grapes"></div>
+
+  <button id="envelope" class="envelope" type="button" aria-label="Abrir el sobre de Marcus" tabindex="-1">
+    <svg viewBox="0 0 180 124" overflow="visible" aria-hidden="true">
+      <defs>
+        <radialGradient id="g-lacre" cx="38%" cy="32%" r="75%"><stop offset="0%" stop-color="#d9574f"/><stop offset="55%" stop-color="#9b1f24"/><stop offset="100%" stop-color="#5c0f14"/></radialGradient>
+        <linearGradient id="g-sobre" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbf6e6"/><stop offset="100%" stop-color="#e8dcc0"/></linearGradient>
+      </defs>
+      <rect x="2" y="2" width="176" height="120" rx="5" fill="#d9caa6" stroke="#b7893f" stroke-width="2"/>
+      <g id="env-flap-back"><path d="M 2,6 Q 2,2 6,2 L 174,2 Q 178,2 178,6 L 99,-70 Q 90,-77 81,-70 Z" fill="#e6d9b8" stroke="#b7893f" stroke-width="2" stroke-linejoin="round"/></g>
+      <g id="env-letter"><rect x="14" y="10" width="152" height="104" rx="2" fill="#fffaf0" stroke="#cda45e" stroke-width="1"/><path d="M 30,30 H 150 M 30,42 H 142 M 30,54 H 148" stroke="#cbbd99" stroke-width="2" stroke-linecap="round"/></g>
+      <path d="M 2,8 L 80,72 Q 90,79 100,72 L 178,8 L 178,117 Q 178,122 173,122 L 7,122 Q 2,122 2,117 Z" fill="url(#g-sobre)" stroke="#b7893f" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M 4,119 L 74,67 M 176,119 L 106,67" stroke="#c9ae78" stroke-width="1.3" fill="none"/>
+      <text x="90" y="110" text-anchor="middle" class="env-name">Para Jazmín</text>
+      <g id="env-flap"><path d="M 2,6 Q 2,2 6,2 L 174,2 Q 178,2 178,6 L 99,74 Q 90,81 81,74 Z" fill="#f3ead2" stroke="#b7893f" stroke-width="2" stroke-linejoin="round"/></g>
+      <g id="env-seal">
+        <path d="M 90,46 Q 98,43 103,49 Q 111,50 112,58 Q 117,64 112,71 Q 113,79 105,82 Q 100,89 92,86 Q 84,90 78,84 Q 69,83 69,75 Q 63,69 68,62 Q 67,53 76,50 Q 82,43 90,46 Z" fill="url(#g-lacre)"/>
+        <circle cx="90" cy="66" r="14" fill="none" stroke="#ef8f86" stroke-width="1" opacity=".5"/>
+        <text x="90" y="72.4" text-anchor="middle" class="env-m">M</text>
+      </g>
+    </svg>
+  </button>
+</div>
+
+<!-- Confeti y destellos -->
+<canvas id="fx" class="fx" aria-hidden="true"></canvas>
+
+<button id="btn-sound" class="btn-sound" type="button" aria-label="Silenciar el sonido" aria-pressed="false">
+  <span class="ico-on" aria-hidden="true">🔊</span><span class="ico-off" aria-hidden="true">🔇</span>
+</button>
+
+<main id="app">
+
+  <!-- ===================== ESCENA 0 — PORTADA ===================== -->
+  <section id="scene-0" class="scene scene--cover is-active" aria-label="Portada">
+    <div class="cover-inner">
+      <div id="cover-clock" class="cover-clock" aria-hidden="true"></div>
+      <h1 class="cover-title"><span class="grad">Para Jazz</span> <span class="emoji">🍇</span></h1>
+      <p class="cover-sub">Mapache Mapachoso te invita a comer las uvas</p>
+      <button id="btn-open" class="btn-gold btn-gold--big" type="button">Abrir</button>
+      <p id="countdown" class="countdown" aria-live="off"></p>
+    </div>
+  </section>
+
+  <!-- ===================== ESCENA 1 — BIENVENIDA ===================== -->
+  <section id="scene-1" class="scene" aria-label="Bienvenida">
+    <div class="action-zone"><button id="btn-yes" class="btn-gold btn-next" type="button">Claro que sí</button></div>
+  </section>
+
+  <!-- ===================== ESCENA 2 — SERVIR LAS UVAS ===================== -->
+  <section id="scene-2" class="scene" aria-label="Servir las uvas">
+    <div id="serve-head" class="serve-head">
+      <p class="instruction">Sirve las 12 uvas en mi vasito</p>
+      <p class="counter" role="status"><span id="count">0</span> / 12</p>
+    </div>
+    <div class="action-zone"><button id="btn-bells" class="btn-gold btn-next" type="button">Empezar las campanadas</button></div>
+  </section>
+
+  <!-- ===================== ESCENA 3 — LAS 12 CAMPANADAS ===================== -->
+  <section id="scene-3" class="scene" aria-label="Las doce campanadas">
+    <p id="feed-hint" class="feed-hint">Lleva una uva a mi boquita:<br>una por cada campanada</p>
+    <div id="wish-zone" class="wish-zone" role="status">
+      <div id="wish" class="wish">
+        <span class="wish-num"><b id="wish-num">1</b></span>
+        <p id="wish-text" class="wish-text"></p>
+      </div>
+    </div>
+    <div class="action-zone"><button id="btn-midnight" class="btn-gold btn-gold--solid btn-next" type="button">¡Feliz Año!</button></div>
+  </section>
+
+  <!-- ===================== ESCENA 4 — MEDIANOCHE ===================== -->
+  <section id="scene-4" class="scene" aria-label="Medianoche">
+    <h2 id="finale-title" class="finale-title"><span class="ink">¡Feliz 2027, Jazz!</span></h2>
+    <p id="env-hint" class="env-hint">Toca el sobre para abrirlo</p>
+  </section>
+
+  <!-- ===================== ESCENA 5 — LA CARTA ===================== -->
+  <section id="scene-5" class="scene scene--letter" aria-label="La carta">
+    <div class="letter-wrap">
+      <article id="letter" class="letter">
+        <div class="orla" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <p class="lp lp--hi">Jazz:</p>
+        <p class="lp">Mapache Mapachoso ya se comió sus doce uvas, así que ahora me toca a mí.</p>
+        <p class="lp">Primero, lo de Navidad. Decir «Feliz Navidad» nunca ha sido mi costumbre, y por eso no me salió. Pero para ti era importante, y con eso debió bastarme. Perdóname.</p>
+        <p class="lp">Este año volvimos a hablar, y es de lo más bonito que me dejó. Te graduaste y me sentí orgullosísimo de ti. Gracias por tu risa, por tu paciencia y por seguirle el juego a un mapache.</p>
+        <p class="lp">No sé qué traiga el 2027. Sí sé que quiero que te encuentre feliz, tranquila y haciendo lo que te gusta. Y si me dejas estar cerca para verlo, yo también voy a ser muy feliz.</p>
+        <p class="lp lp--love">Te amo mucho, Jazmín.</p>
+        <p class="lp">Feliz Año Nuevo, mi Rapi Jazz.</p>
+        <p class="lp lp--sign"><span class="sign">— Marcus</span><br><span class="sign-2">(y Mapache Mapachoso, que ya no puede con tantas uvas)</span></p>
+      </article>
+      <div id="letter-actions" class="letter-actions">
+        <button id="btn-wishes" class="btn-quiet" type="button">Ver mis 12 deseos</button>
+        <button id="btn-replay" class="btn-quiet" type="button">Volver a empezar</button>
+      </div>
+    </div>
+    <div id="letter-more" class="letter-more" aria-hidden="true"><span></span></div>
+  </section>
+
+  <!-- globo de diálogo compartido -->
+  <div id="bubble" class="bubble" role="status"><p id="bubble-text"></p></div>
+</main>
+
+<!-- Los 12 deseos juntos -->
+<div id="all-wishes" class="all-wishes" role="dialog" aria-modal="true" aria-labelledby="all-title" hidden>
+  <h2 id="all-title" class="all-title">Tus 12 deseos</h2>
+  <div class="all-inner">
+    <ol id="all-list" class="all-list"></ol>
+    <button id="btn-close" class="btn-gold" type="button">Volver a la carta</button>
+  </div>
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/script.js"></script>
+</body>
+</html>
