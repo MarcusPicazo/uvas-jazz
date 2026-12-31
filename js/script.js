@@ -812,28 +812,25 @@
   ['gesturestart', 'gesturechange', 'contextmenu', 'dragstart', 'selectstart'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
 
   // Candado de la portada, con la hora local del teléfono:
-  //   antes de las 11:10 pm → cerrado, sin contador
-  //   de 11:10 a 11:55 pm   → cerrado, con el contador en reversa
-  //   desde las 11:55 pm    → abierto (y se queda abierto en 2027)
+  //   el temporizador (horas:minutos:segundos) se ve siempre, en tiempo real
+  //   el juego se abre a las 11:55 pm del 31 de diciembre y se queda abierto en 2027
   // Para probar sin candado: ?prueba=1
   var META = new Date(2027, 0, 1, 0, 0, 0).getTime();
-  var VER_CONTADOR = 50 * 60, ABRIR = 5 * 60; // segundos antes de la medianoche
+  var ABRIR = 5 * 60; // segundos antes de la medianoche
   var PRUEBA = /[?&]prueba=1/.test(location.search);
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function faltan() { return Math.ceil((META - Date.now()) / 1000); }
   function cerrado() { return !PRUEBA && faltan() > ABRIR; }
+  function put(el, t) { if (el.textContent !== t) el.textContent = t; }
   function countdown() {
-    var s = faltan(), el = $('#countdown'), btn = $('#btn-open'), no = cerrado(), t, b;
-    if (s <= 0) t = '¡Ya es 2027!';
-    else if (s <= VER_CONTADOR) t = 'Faltan ' + pad(Math.floor(s / 60)) + ':' + pad(s % 60) + ' para el 2027';
-    else t = no ? 'Mapache Mapachoso está lavando sus uvas. Vuelve a las 11:55 de la noche.' : 'Modo de prueba: sin candado';
-    b = no ? (s <= VER_CONTADOR ? 'Se abre a las 11:55' : 'Todavía no…') : 'Abrir';
-    if (el.textContent !== t) el.textContent = t;
-    if (btn.textContent !== b) btn.textContent = b;
+    var s = faltan(), btn = $('#btn-open'), no = cerrado();
+    put($('#countdown'), s <= 0 ? '¡Ya es 2027!' : pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60));
+    put($('#countdown-label'), s <= 0 ? '' : 'para el 2027');
+    put($('#lock-note'), no ? 'Mapache Mapachoso está lavando sus uvas. Vuelve a las 11:55 de la noche.' : '');
+    put(btn, no ? 'Se abre a las 11:55' : 'Abrir');
     btn.disabled = no;
-    el.classList.toggle('is-big', no && s <= VER_CONTADOR);
   }
-  countdown(); setInterval(countdown, 500);
+  countdown(); setInterval(countdown, 250);
 
   // al girar el teléfono o cambiar el tamaño, se recoloca todo
   var rz = null;

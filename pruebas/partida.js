@@ -55,7 +55,7 @@ const ok = (c, m) => { if (!c) { fallos.push(m); console.log('  ✗ ' + m); } };
   }
 
   await p.goto(url); await p.waitForTimeout(1500); await foto('0-portada');
-  ok(/^Faltan |^¡Ya es 2027!$|^Modo de prueba/.test(await p.textContent('#countdown')), 'cuenta regresiva');
+  ok(/^\d\d+:\d\d:\d\d$|^¡Ya es 2027!$/.test(await p.textContent('#countdown')), 'cuenta regresiva');
   await click('#btn-open'); await p.waitForTimeout(4400); await foto('1a-reverencia');
   await listo('#btn-yes.is-shown'); await p.waitForTimeout(700); await foto('1b-saludo'); await click('#btn-yes');
 

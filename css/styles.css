@@ -353,8 +353,11 @@ body.mapache-on .mapache { opacity: 1; }
 .grad, .ink { background: linear-gradient(180deg, #fff1c9 0%, #e8c788 45%, #b88d47 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 .cover-title .emoji { font-size: .72em; }
 .cover-sub { animation-delay: .35s !important; font-family: var(--font-serif); font-style: italic; font-weight: 500; font-size: clamp(1.35rem, 5.7vw, 1.65rem); line-height: 1.3; max-width: 15.5em; margin: 0 0 1.7rem; color: #f3ecda; text-wrap: balance; }
-.countdown.is-big { font-size: clamp(1.35rem, 6vw, 1.7rem); color: #f3dfae; }
-.countdown { max-width: 22em; text-wrap: balance; }
+.cd-time, .cd-label { display: block; }
+.cd-time { font-size: clamp(2rem, 9.4vw, 2.6rem); line-height: 1.1; letter-spacing: .06em; color: #f6dfa6; text-shadow: 0 0 18px rgba(232,199,136,.4); }
+.cd-label { margin-top: .15rem; }
+.lock-note { animation-delay: 1s !important; margin: .7rem 0 0; max-width: 21em; font-size: .95rem; line-height: 1.35; color: rgba(243,236,218,.8); text-wrap: balance; }
+.lock-note:empty { display: none; }
 .cover-inner .btn-gold { animation: fadeUp 1s var(--ease-soft) .55s both, btnGlow 2.6s ease-in-out 1.6s infinite; }
 .countdown { animation-delay: .8s !important; margin: 1.35rem 0 0; font-size: .95rem; letter-spacing: .04em; color: rgba(240,220,174,.82); font-variant-numeric: lining-nums tabular-nums; min-height: 1.4em; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
