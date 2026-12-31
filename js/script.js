@@ -124,7 +124,7 @@
         o.clock = wideClock(W * 0.16, hat + 180 * s);
         o.map = mapRect(W / 2 - 45 * s, hat + 180 * s, MESA_U, s);
         var cw = clamp(W * 0.27, 210, 380);
-        o.card = { x: W - S.r - 24 - cw, y: H * 0.36 - 80, w: cw, h: 160 };
+        o.card = { x: W - S.r - 24 - cw, y: H * 0.27 - 80, w: cw, h: 160 };
         o.glass = { cx: o.map.x + 140 * s + 78 * s + 2.5 * G, y: Math.min(hat + 180 * s + 1.7 * G, btnTop - 8) };
         o.bubble = { x: o.map.x + 140 * s, bottom: hat - 8, max: 420, tail: 'down', tx: o.map.x + 140 * s };
       } else {
