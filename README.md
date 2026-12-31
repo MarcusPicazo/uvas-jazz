@@ -11,7 +11,7 @@ escritorio.
 
 | # | Escena | Qué pasa |
 |---|--------|----------|
-| 0 | **Portada** | «Para Jazz 🍇», el botón **Abrir** (activa el sonido en iOS) y una cuenta regresiva hasta el 1 de enero de 2027 a las 00:00, hora del teléfono. Es decorativa: se puede entrar cuando sea. |
+| 0 | **Portada** | «Para Jazz 🍇», el botón **Abrir** (activa el sonido en iOS) y un candado con la hora del teléfono: el contador en reversa aparece a las 11:10 pm del 31 de diciembre y el juego se abre a las 11:55 pm. Para probarla antes: `?prueba=1`. |
 | 1 | **Bienvenida** | El mapache entra caminando, hace una reverencia con la patita en el pecho y pide ayuda con sus uvas. |
 | 2 | **Servir las uvas** | Un racimo de 12 uvas. Cada una cae al vasito con un «tin» y se queda ahí. Contador «3 / 12». |
 | 3 | **Las 12 campanadas** | Cada uva va a la boca del mapache: la campanada suena justo con la mordida, se enciende un número del reloj y, tras un respiro, sale un deseo. Al tomar la siguiente uva, el deseo anterior se vuelve una estrellita. |

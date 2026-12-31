@@ -783,7 +783,7 @@
      8. CONTROLES
      ========================================================= */
   function press(id, fn) { $(id).addEventListener('click', function () { if (this.classList.contains('btn-next') && !this.classList.contains('is-shown')) return; fn(); }); }
-  press('#btn-open', function () { if (current !== 0) return; Sonido.start(); go(1); });
+  press('#btn-open', function () { if (current !== 0 || cerrado()) return; Sonido.start(); go(1); });
   press('#btn-yes', function () { go(2); });
   press('#btn-bells', function () { go(3); });
   press('#btn-midnight', function () { go(4); });
@@ -811,17 +811,27 @@
   document.addEventListener('touchmove', function (e) { if (drag || !(e.target.closest && e.target.closest('.scene--letter, .all-wishes'))) { if (e.cancelable) e.preventDefault(); } }, { passive: false });
   ['gesturestart', 'gesturechange', 'contextmenu', 'dragstart', 'selectstart'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
 
-  // cuenta regresiva decorativa, con la hora local del teléfono
+  // Candado de la portada, con la hora local del teléfono:
+  //   antes de las 11:10 pm → cerrado, sin contador
+  //   de 11:10 a 11:55 pm   → cerrado, con el contador en reversa
+  //   desde las 11:55 pm    → abierto (y se queda abierto en 2027)
+  // Para probar sin candado: ?prueba=1
   var META = new Date(2027, 0, 1, 0, 0, 0).getTime();
+  var VER_CONTADOR = 50 * 60, ABRIR = 5 * 60; // segundos antes de la medianoche
+  var PRUEBA = /[?&]prueba=1/.test(location.search);
   function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function faltan() { return Math.ceil((META - Date.now()) / 1000); }
+  function cerrado() { return !PRUEBA && faltan() > ABRIR; }
   function countdown() {
-    var s = Math.ceil((META - Date.now()) / 1000), el = $('#countdown'), t;
+    var s = faltan(), el = $('#countdown'), btn = $('#btn-open'), no = cerrado(), t, b;
     if (s <= 0) t = '¡Ya es 2027!';
-    else {
-      var d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
-      t = 'Faltan ' + (d ? d + (d === 1 ? ' día ' : ' días ') : '') + pad(h) + ':' + pad(m) + ':' + pad(s % 60) + ' para el 2027';
-    }
+    else if (s <= VER_CONTADOR) t = 'Faltan ' + pad(Math.floor(s / 60)) + ':' + pad(s % 60) + ' para el 2027';
+    else t = no ? 'Mapache Mapachoso está lavando sus uvas. Vuelve a las 11:10 de la noche.' : 'Modo de prueba: sin candado';
+    b = no ? (s <= VER_CONTADOR ? 'Se abre a las 11:55' : 'Todavía no…') : 'Abrir';
     if (el.textContent !== t) el.textContent = t;
+    if (btn.textContent !== b) btn.textContent = b;
+    btn.disabled = no;
+    el.classList.toggle('is-big', no && s <= VER_CONTADOR);
   }
   countdown(); setInterval(countdown, 500);
 
